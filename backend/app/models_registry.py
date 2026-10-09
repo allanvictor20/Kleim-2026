@@ -17,6 +17,7 @@ from app.pricing import models as pricing_models  # noqa: F401
 from app.profiles import models as profiles_models  # noqa: F401
 from app.search import models as search_models  # noqa: F401
 from app.stores import models as stores_models  # noqa: F401
+from app.support import models as support_models  # noqa: F401
 from app.tracking import models as tracking_models  # noqa: F401
 
 metadata = Base.metadata

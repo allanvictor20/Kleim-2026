@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.addresses.router import router as addresses_router
+from app.admin.router import router as admin_router
 from app.cart.router import router as cart_router
 from app.catalog.router import router as catalog_router
 from app.delivery.router import router as delivery_router
@@ -16,6 +17,7 @@ from app.pricing.router import router as pricing_router
 from app.profiles.router import router as profiles_router
 from app.search.router import router as search_router
 from app.stores.router import router as stores_router
+from app.support.router import router as support_router
 from app.tracking.router import router as tracking_router
 
 api_router = APIRouter()
@@ -35,5 +37,7 @@ for router in (
     notifications_router,
     ledger_router,
     payouts_router,
+    support_router,
+    admin_router,
 ):
     api_router.include_router(router)

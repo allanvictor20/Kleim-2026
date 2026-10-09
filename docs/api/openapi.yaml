@@ -2810,6 +2810,954 @@ paths:
           content: *id001
       security:
       - HTTPBearer: []
+  /support/tickets:
+    get:
+      tags:
+      - Support
+      summary: My tickets
+      operationId: my_tickets
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/TicketOut'
+                type: array
+                title: Response My Tickets
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - Support
+      summary: Report a problem
+      operationId: open_ticket
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /ops/tickets:
+    get:
+      tags:
+      - Operations
+      summary: Ticket inbox
+      operationId: list_tickets
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - open
+            - in_progress
+            - resolved
+            - closed
+            type: string
+          - type: 'null'
+          title: Status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TicketOut'
+                title: Response List Tickets
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /ops/tickets/{ticket_id}:
+    get:
+      tags:
+      - Operations
+      summary: Ticket
+      operationId: get_ticket
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Ticket Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+    patch:
+      tags:
+      - Operations
+      summary: Assign, update status, resolve, decide a refund
+      operationId: update_ticket
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Ticket Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /reviews:
+    post:
+      tags:
+      - Reviews
+      summary: Review after a completed delivery
+      operationId: create_review
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /stores/{store_id}/reviews:
+    get:
+      tags:
+      - Reviews
+      summary: Store reviews
+      operationId: store_reviews
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Store Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreReviews'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/reviews:
+    get:
+      tags:
+      - Admin
+      summary: Recent reviews
+      operationId: recent_reviews
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ReviewOut'
+                type: array
+                title: Response Recent Reviews
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /admin/reviews/{review_id}/moderate:
+    post:
+      tags:
+      - Admin
+      summary: Hide or show a review
+      operationId: moderate_review
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: review_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Review Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModerateReview'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/sellers/pending:
+    get:
+      tags:
+      - Admin
+      summary: Seller approvals queue with stores and KYC
+      operationId: pending_sellers
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/SellerApplicant'
+                type: array
+                title: Response Pending Sellers
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /admin/sellers/{user_id}/approve:
+    post:
+      tags:
+      - Admin
+      summary: Approve a seller and activate their stores
+      operationId: approve_seller
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/sellers/{user_id}/suspend:
+    post:
+      tags:
+      - Admin
+      summary: Suspend a seller and their stores
+      operationId: suspend_seller
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/stores/{store_id}/status:
+    post:
+      tags:
+      - Admin
+      summary: Activate or suspend one store
+      operationId: store_status
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Store Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreDecision'
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/riders/pending:
+    get:
+      tags:
+      - Admin
+      summary: Rider approvals queue
+      operationId: pending_riders
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RiderApplicant'
+                type: array
+                title: Response Pending Riders
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /admin/riders/{user_id}/approve:
+    post:
+      tags:
+      - Admin
+      summary: Approve a rider
+      operationId: approve_rider
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/riders/{user_id}/suspend:
+    post:
+      tags:
+      - Admin
+      summary: Suspend a rider
+      operationId: suspend_rider
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/products/moderation:
+    get:
+      tags:
+      - Admin
+      summary: Newest listings for review
+      operationId: moderation_queue
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/SellerProduct'
+                type: array
+                title: Response Moderation Queue
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /admin/products/{product_id}/moderate:
+    post:
+      tags:
+      - Admin
+      summary: Approve, hide or remove a product with a reason
+      operationId: moderate
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Product Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Moderation'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerProduct'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /ops/exceptions:
+    get:
+      tags:
+      - Operations
+      summary: Exceptions queue, oldest first
+      operationId: exceptions
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ExceptionItem'
+                type: array
+                title: Response Exceptions
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /ops/exceptions/dismiss:
+    post:
+      tags:
+      - Operations
+      summary: Dismiss an exception
+      operationId: dismiss
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DismissInput'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /ops/orders:
+    get:
+      tags:
+      - Operations
+      summary: Live orders
+      operationId: live_orders
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/OrderOut'
+                type: array
+                title: Response Live Orders
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /ops/riders/online:
+    get:
+      tags:
+      - Operations
+      summary: Online riders for manual assignment
+      operationId: online_riders
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/OnlineRider'
+                type: array
+                title: Response Online Riders
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /ops/orders/{order_id}/refunds:
+    get:
+      tags:
+      - Operations
+      summary: Refunds for an order
+      operationId: order_refunds
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RefundOut'
+                title: Response Order Refunds
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /finance/refunds/{refund_id}/mark:
+    post:
+      tags:
+      - Finance
+      summary: Record that a refund was paid (or failed)
+      operationId: mark_refund
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: refund_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Refund Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundMark'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/config:
+    get:
+      tags:
+      - Admin
+      summary: Fees, commission, timers and limits
+      operationId: get_config
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ConfigItem'
+                type: array
+                title: Response Get Config
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    put:
+      tags:
+      - Admin
+      summary: Change settings (validated, versioned, audited; new orders only)
+      operationId: put_config
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigUpdate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ConfigItem'
+                type: array
+                title: Response Put Config
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /admin/zones:
+    get:
+      tags:
+      - Admin
+      summary: Delivery zones
+      operationId: list_zones
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ZoneOut'
+                type: array
+                title: Response List Zones
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - Admin
+      summary: Create a zone
+      operationId: create_zone
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZoneOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /admin/zones/{zone_id}:
+    put:
+      tags:
+      - Admin
+      summary: Edit or pause a zone
+      operationId: update_zone
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: zone_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Zone Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZoneOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/coupons:
+    get:
+      tags:
+      - Admin
+      summary: Coupons
+      operationId: list_coupons
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CouponOut'
+                type: array
+                title: Response List Coupons
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - Admin
+      summary: Create a coupon
+      operationId: create_coupon
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CouponOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /admin/coupons/{coupon_id}:
+    patch:
+      tags:
+      - Admin
+      summary: Activate or deactivate a coupon
+      operationId: set_coupon
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: coupon_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Coupon Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponActive'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CouponOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /admin/audit:
+    get:
+      tags:
+      - Admin
+      summary: Audit log with filters
+      operationId: audit_log
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: actor_user_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Actor User Id
+      - name: action
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 60
+          - type: 'null'
+          title: Action
+      - name: target_type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Target Type
+      - name: target_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Target Id
+      - name: before
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Before
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditOut'
+                title: Response Audit Log
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
 components:
   schemas:
     AccountTotal:
@@ -3030,6 +3978,55 @@ components:
       required:
       - rider_id
       title: AssignInput
+    AuditOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        actor_user_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Actor User Id
+        action:
+          type: string
+          title: Action
+        target_type:
+          type: string
+          title: Target Type
+        target_id:
+          type: string
+          format: uuid
+          title: Target Id
+        before:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Before
+        after:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: After
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - actor_user_id
+      - action
+      - target_type
+      - target_id
+      - before
+      - after
+      - created_at
+      title: AuditOut
     AvailabilityInput:
       properties:
         online:
@@ -3288,6 +4285,218 @@ components:
       required:
       - code
       title: CompleteInput
+    ConfigItem:
+      properties:
+        key:
+          type: string
+          title: Key
+        value:
+          title: Value
+        default:
+          title: Default
+        kind:
+          type: string
+          title: Kind
+        group:
+          type: string
+          title: Group
+        description:
+          type: string
+          title: Description
+        minimum:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Minimum
+        maximum:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Maximum
+      type: object
+      required:
+      - key
+      - value
+      - default
+      - kind
+      - group
+      - description
+      - minimum
+      - maximum
+      title: ConfigItem
+    ConfigUpdate:
+      properties:
+        changes:
+          additionalProperties: true
+          type: object
+          minProperties: 1
+          title: Changes
+        effective_from:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Effective From
+      additionalProperties: false
+      type: object
+      required:
+      - changes
+      title: ConfigUpdate
+    CouponActive:
+      properties:
+        active:
+          type: boolean
+          title: Active
+      additionalProperties: false
+      type: object
+      required:
+      - active
+      title: CouponActive
+    CouponInput:
+      properties:
+        code:
+          type: string
+          maxLength: 40
+          minLength: 3
+          pattern: ^[A-Za-z0-9_-]+$
+          title: Code
+        type:
+          type: string
+          enum:
+          - percent
+          - fixed
+          title: Type
+        value:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Value
+          description: 'percent: basis points (1000 = 10%); fixed: UGX'
+        min_subtotal:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Min Subtotal
+        funded_by:
+          type: string
+          enum:
+          - platform
+          - seller
+          title: Funded By
+          default: platform
+        max_uses:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Max Uses
+        per_user_limit:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Per User Limit
+        starts_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Starts At
+        ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ends At
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - type
+      - value
+      title: CouponInput
+    CouponOut:
+      properties:
+        code:
+          type: string
+          maxLength: 40
+          minLength: 3
+          pattern: ^[A-Za-z0-9_-]+$
+          title: Code
+        type:
+          type: string
+          enum:
+          - percent
+          - fixed
+          title: Type
+        value:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Value
+          description: 'percent: basis points (1000 = 10%); fixed: UGX'
+        min_subtotal:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Min Subtotal
+        funded_by:
+          type: string
+          enum:
+          - platform
+          - seller
+          title: Funded By
+          default: platform
+        max_uses:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Max Uses
+        per_user_limit:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Per User Limit
+        starts_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Starts At
+        ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ends At
+        id:
+          type: string
+          format: uuid
+          title: Id
+        active:
+          type: boolean
+          title: Active
+      type: object
+      required:
+      - code
+      - type
+      - value
+      - id
+      - active
+      title: CouponOut
+    Decision:
+      properties:
+        reason:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Reason
+      additionalProperties: false
+      type: object
+      title: Decision
     DeliveryInfo:
       properties:
         id:
@@ -3419,6 +4628,27 @@ components:
       - earning
       - cod_amount
       title: DeliveryJob
+    DismissInput:
+      properties:
+        type:
+          type: string
+          title: Type
+        target_id:
+          type: string
+          format: uuid
+          title: Target Id
+        note:
+          type: string
+          maxLength: 300
+          minLength: 3
+          title: Note
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      - target_id
+      - note
+      title: DismissInput
     EventInput:
       properties:
         event_type:
@@ -3463,6 +4693,53 @@ components:
       required:
       - event_type
       title: EventInput
+    ExceptionItem:
+      properties:
+        type:
+          type: string
+          title: Type
+        title:
+          type: string
+          title: Title
+        detail:
+          type: string
+          title: Detail
+        since:
+          type: string
+          format: date-time
+          title: Since
+        order_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Order Id
+        delivery_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Delivery Id
+        target_id:
+          type: string
+          format: uuid
+          title: Target Id
+        actions:
+          items:
+            type: string
+          type: array
+          title: Actions
+      type: object
+      required:
+      - type
+      - title
+      - detail
+      - since
+      - order_id
+      - delivery_id
+      - target_id
+      - actions
+      title: ExceptionItem
     FailInput:
       properties:
         reason:
@@ -3750,6 +5027,42 @@ components:
       - roles
       - profile
       title: MeOut
+    ModerateReview:
+      properties:
+        visible:
+          type: boolean
+          title: Visible
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 3
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - visible
+      - reason
+      title: ModerateReview
+    Moderation:
+      properties:
+        action:
+          type: string
+          enum:
+          - approve
+          - hide
+          - remove
+          title: Action
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 3
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - action
+      - reason
+      title: Moderation
     NotificationOut:
       properties:
         id:
@@ -3823,6 +5136,28 @@ components:
       required:
       - mute_push
       title: NotificationSettings
+    OnlineRider:
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          title: User Id
+        location:
+          anyOf:
+          - $ref: '#/components/schemas/GeoPoint'
+          - type: 'null'
+        last_location_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Location At
+      type: object
+      required:
+      - user_id
+      - location
+      - last_location_at
+      title: OnlineRider
     OpsActionInput:
       properties:
         reason:
@@ -4849,6 +6184,65 @@ components:
       additionalProperties: false
       type: object
       title: RefreshRequest
+    RefundMark:
+      properties:
+        status:
+          type: string
+          enum:
+          - succeeded
+          - failed
+          title: Status
+        reference:
+          anyOf:
+          - type: string
+            maxLength: 80
+          - type: 'null'
+          title: Reference
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      title: RefundMark
+    RefundOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        order_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Order Id
+        amount:
+          type: integer
+          title: Amount
+        reason:
+          type: string
+          title: Reason
+        status:
+          type: string
+          title: Status
+        reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reference
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - order_id
+      - amount
+      - reason
+      - status
+      - reference
+      - created_at
+      title: RefundOut
     ReissueInput:
       properties:
         kind:
@@ -4948,6 +6342,123 @@ components:
       - reference
       - created_at
       title: RemittanceOut
+    ReviewInput:
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          title: Order Id
+        product_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Product Id
+        rating:
+          type: integer
+          maximum: 5.0
+          minimum: 1.0
+          title: Rating
+        comment:
+          anyOf:
+          - type: string
+            maxLength: 600
+          - type: 'null'
+          title: Comment
+      additionalProperties: false
+      type: object
+      required:
+      - order_id
+      - rating
+      title: ReviewInput
+    ReviewOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        order_id:
+          type: string
+          format: uuid
+          title: Order Id
+        product_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Product Id
+        store_id:
+          type: string
+          format: uuid
+          title: Store Id
+        rating:
+          type: integer
+          title: Rating
+        comment:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Comment
+        status:
+          type: string
+          title: Status
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - order_id
+      - product_id
+      - store_id
+      - rating
+      - comment
+      - status
+      - created_at
+      title: ReviewOut
+    RiderApplicant:
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          title: User Id
+        phone:
+          type: string
+          title: Phone
+        applied_at:
+          type: string
+          format: date-time
+          title: Applied At
+        vehicle_type:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vehicle Type
+        plate_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Plate Number
+        kyc_documents:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Kyc Documents
+        kyc_status:
+          type: string
+          title: Kyc Status
+      type: object
+      required:
+      - user_id
+      - phone
+      - applied_at
+      - vehicle_type
+      - plate_number
+      - kyc_documents
+      - kyc_status
+      title: RiderApplicant
     RiderCash:
       properties:
         rider_id:
@@ -5173,6 +6684,35 @@ components:
       required:
       - role
       title: RoleRequest
+    SellerApplicant:
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          title: User Id
+        phone:
+          type: string
+          title: Phone
+        role_status:
+          type: string
+          title: Role Status
+        applied_at:
+          type: string
+          format: date-time
+          title: Applied At
+        stores:
+          items:
+            $ref: '#/components/schemas/SellerStoreOut'
+          type: array
+          title: Stores
+      type: object
+      required:
+      - user_id
+      - phone
+      - role_status
+      - applied_at
+      - stores
+      title: SellerApplicant
     SellerBalance:
       properties:
         store_id:
@@ -5548,6 +7088,25 @@ components:
       - name
       - location
       title: Stop
+    StoreDecision:
+      properties:
+        status:
+          type: string
+          enum:
+          - active
+          - suspended
+          title: Status
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 3
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - reason
+      title: StoreDecision
     StoreInput:
       properties:
         name:
@@ -5753,6 +7312,23 @@ components:
       - id
       - name
       title: StoreRef
+    StoreReviews:
+      properties:
+        average:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Average
+        items:
+          items:
+            $ref: '#/components/schemas/ReviewOut'
+          type: array
+          title: Items
+      type: object
+      required:
+      - average
+      - items
+      title: StoreReviews
     Tag:
       properties:
         key:
@@ -5783,6 +7359,140 @@ components:
       - occasions
       - styles
       title: TagsOut
+    TicketInput:
+      properties:
+        order_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Order Id
+        type:
+          type: string
+          enum:
+          - wrong_item
+          - damaged
+          - not_received
+          - late
+          - rider_issue
+          - payment
+          - other
+          title: Type
+        description:
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Description
+      additionalProperties: false
+      type: object
+      required:
+      - type
+      title: TicketInput
+    TicketOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        order_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Order Id
+        opened_by:
+          type: string
+          format: uuid
+          title: Opened By
+        type:
+          type: string
+          title: Type
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        status:
+          type: string
+          title: Status
+        assigned_to:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assigned To
+        resolution:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Resolution
+        refund_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Refund Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - order_id
+      - opened_by
+      - type
+      - description
+      - status
+      - assigned_to
+      - resolution
+      - refund_id
+      - created_at
+      - updated_at
+      title: TicketOut
+    TicketPatch:
+      properties:
+        status:
+          anyOf:
+          - type: string
+            enum:
+            - open
+            - in_progress
+            - resolved
+            - closed
+          - type: 'null'
+          title: Status
+        assigned_to:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Assigned To
+        assign_to_me:
+          type: boolean
+          title: Assign To Me
+          default: false
+        resolution:
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Resolution
+        refund_amount:
+          anyOf:
+          - type: integer
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Refund Amount
+          description: Refund decision in UGX (recorded, paid by finance)
+      additionalProperties: false
+      type: object
+      title: TicketPatch
     TokenPairOut:
       properties:
         access_token:
@@ -5902,6 +7612,64 @@ components:
       - available
       - active
       title: VariantOut
+    ZoneInput:
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 2
+          title: Name
+        area:
+          items:
+            $ref: '#/components/schemas/GeoPoint'
+          type: array
+          maxItems: 200
+          minItems: 3
+          title: Area
+        surcharge:
+          type: integer
+          maximum: 50000.0
+          minimum: 0.0
+          title: Surcharge
+          default: 0
+        active:
+          type: boolean
+          title: Active
+          default: true
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      - area
+      title: ZoneInput
+    ZoneOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        area:
+          items:
+            $ref: '#/components/schemas/GeoPoint'
+          type: array
+          title: Area
+        surcharge:
+          type: integer
+          title: Surcharge
+        active:
+          type: boolean
+          title: Active
+      type: object
+      required:
+      - id
+      - name
+      - area
+      - surcharge
+      - active
+      title: ZoneOut
     Error:
       type: object
       required:

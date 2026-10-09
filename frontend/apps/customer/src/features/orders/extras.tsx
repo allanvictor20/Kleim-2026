@@ -4,15 +4,21 @@ import { useEffect, useState } from "react";
 import type { Order } from "./api";
 import { LivePanel } from "./LivePanel";
 import { PaymentPanel } from "./PaymentPanel";
+import { ReviewPrompt } from "../support/ReviewPrompt";
 
 /** Payment panel (M6) sits at the top of the order screen. */
 export function OrderTopExtras({ order }: { order: Order }) {
   return <PaymentPanel order={order} />;
 }
 
-/** Map, rider and drop-off code (M7, M8). */
+/** Map, rider and drop-off code (M7, M8); review prompt once delivered (M10). */
 export function OrderLiveExtras({ order }: { order: Order }) {
-  return <LivePanel order={order} />;
+  return (
+    <>
+      <LivePanel order={order} />
+      <ReviewPrompt order={order} />
+    </>
+  );
 }
 
 /**
