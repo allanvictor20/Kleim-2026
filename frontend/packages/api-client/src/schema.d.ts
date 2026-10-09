@@ -234,6 +234,50 @@ export interface paths {
         };
         trace?: never;
     };
+    "/me/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask to become a seller or rider (role starts pending until approved) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        role: "seller" | "rider";
+                    };
+                };
+            };
+            responses: {
+                /** @description Requested */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Role"];
+                    };
+                };
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/addresses": {
         parameters: {
             query?: never;
@@ -1690,6 +1734,9 @@ export interface components {
                 preferred_colours?: string[];
                 /** Format: uuid */
                 default_address_id?: string | null;
+                size_profile?: {
+                    [key: string]: unknown;
+                } | null;
             };
         };
         ProfileUpdate: {
@@ -1723,6 +1770,7 @@ export interface components {
             id?: string;
             /** @description Active delivery zone or null */
             zone?: string | null;
+            is_default?: boolean;
         };
         Favorite: {
             /** @enum {string} */

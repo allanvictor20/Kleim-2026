@@ -122,6 +122,27 @@ paths:
               schema: { $ref: '#/components/schemas/Me' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
+  /me/roles:
+    post:
+      tags: [Me]
+      summary: Ask to become a seller or rider (role starts pending until approved)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [seller, rider] }
+      responses:
+        '201':
+          description: Requested
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Role' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /me/addresses:
     get:
       tags: [Me]
@@ -781,6 +802,7 @@ components:
             preferred_styles: { type: array, items: { type: string } }
             preferred_colours: { type: array, items: { type: string } }
             default_address_id: { type: [string, 'null'], format: uuid }
+            size_profile: { type: [object, 'null'], additionalProperties: true }
 
     ProfileUpdate:
       type: object
@@ -817,6 +839,7 @@ components:
           properties:
             id: { type: string, format: uuid }
             zone: { type: [string, 'null'], description: Active delivery zone or null }
+            is_default: { type: boolean }
 
     Favorite:
       type: object

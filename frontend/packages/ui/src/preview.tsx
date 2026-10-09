@@ -15,7 +15,7 @@ import {
 import { BottomSheet, EmptyState, useToast } from "./components/feedback";
 import { CodeInput, OptionRow, SearchBox, Stepper, TextInput, Toggle } from "./components/forms";
 
-const A = ({ to, className, children }: { to: string; className?: string; children: ReactNode }) => (
+const A = ({ to, className, children }: { to: string; className?: string; children?: ReactNode }) => (
   <a href={to} className={className} onClick={(e) => e.preventDefault()}>
     {children}
   </a>

@@ -1,9 +1,43 @@
-import { EmptyState, MobileShell } from "@kleim/ui";
+import { AuthGate, RoleApplication, SessionBoundary } from "@kleim/api-client";
+import { BottomNav, EmptyState, MobileShell, SkeletonList, type NavItem } from "@kleim/ui";
+import type { ReactNode } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
+
+const NAV: NavItem[] = [
+  { to: "/", label: "Job", icon: "truck", exact: true },
+  { to: "/earnings", label: "Earnings", icon: "wallet" },
+  { to: "/notifications", label: "Alerts", icon: "bell" },
+  { to: "/profile", label: "Profile", icon: "user" },
+];
+
+function Shell({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <MobileShell nav={<BottomNav items={NAV} path={pathname} link={Link} />}>{children}</MobileShell>;
+}
 
 export function App() {
   return (
-    <MobileShell>
-      <EmptyState title="Kleim Rider" text="Screens are added module by module." />
-    </MobileShell>
+    <SessionBoundary fallback={<SkeletonList rows={4} />}>
+      <AuthGate
+        role="rider"
+        title="Ride with Kleim"
+        subtitle="Sign in with your phone number to receive delivery jobs."
+        missingRole={(me) => (
+          <RoleApplication
+            me={me}
+            role="rider"
+            title="Deliver for Kleim"
+            text="Earn per delivery with your boda. Apply, then bring your ID and plate number for verification."
+            pendingText="We’re reviewing your rider application. We’ll SMS you when you can start taking jobs."
+          />
+        )}
+      >
+        <Shell>
+          <Routes>
+            <Route path="*" element={<EmptyState title="Rider" text="Screens arrive module by module." />} />
+          </Routes>
+        </Shell>
+      </AuthGate>
+    </SessionBoundary>
   );
 }

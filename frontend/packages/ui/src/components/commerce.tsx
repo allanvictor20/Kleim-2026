@@ -1,8 +1,8 @@
-import type { ComponentType, MouseEvent, ReactNode } from "react";
+import type { MouseEvent } from "react";
 import { formatCountdown, formatKm, formatTime, formatUGX, swatchFor } from "@kleim/types";
 import { useSecondsLeft } from "../hooks";
 import { Icon } from "../icons";
-import { Tag } from "./basic";
+import { Tag, type LinkLike } from "./basic";
 
 export interface ProductCardData {
   id: string;
@@ -15,8 +15,6 @@ export interface ProductCardData {
   arrives?: string | null;
   reasons?: string[];
 }
-
-type LinkLike = ComponentType<{ to: string; className?: string; children: ReactNode }>;
 
 /** Image, name, store, price, arrives badge and up to 3 reasons (Style Guide §5). */
 export function ProductCard({

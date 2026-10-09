@@ -1,8 +1,17 @@
-import type { ButtonHTMLAttributes, ComponentType, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { forwardRef } from "react";
 import { formatUGX } from "@kleim/types";
 import logoUrl from "../assets/brand/kleim-logo-512.png";
 import { Icon, type IconName } from "../icons";
+
+/** Any router link component (React Router's Link fits). */
+export type LinkLike = (props: {
+  to: string;
+  className?: string;
+  children?: ReactNode;
+  "aria-current"?: "page" | undefined;
+  onClick?: () => void;
+}) => ReactNode;
 
 type Variant = "primary" | "dark" | "success" | "outline" | "text" | "danger";
 
@@ -170,7 +179,7 @@ export function Brand({
 }: {
   subtitle?: string;
   href?: string;
-  as?: ComponentType<{ to: string; className?: string; children: ReactNode }>;
+  as?: LinkLike;
 }) {
   const inner = (
     <>

@@ -111,22 +111,41 @@ function FitBounds({ points }: { points: LatLng[] }) {
   useEffect(() => {
     if (points.length === 1) map.setView([points[0].lat, points[0].lng], 15);
     else if (points.length > 1)
-      map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])), { padding: [28, 28] });
+      map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])), {
+        padding: [28, 28],
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, map]);
   return null;
 }
 
 /** Store, customer and rider markers with a route line (tracking, rider job). */
-export function RouteMap({ points, height = 220, tall }: { points: MapPoint[]; height?: number; tall?: boolean }) {
+export function RouteMap({
+  points,
+  height = 220,
+  tall,
+}: {
+  points: MapPoint[];
+  height?: number;
+  tall?: boolean;
+}) {
   const center = points[0] ?? { ...KAMPALA, kind: "home" as const };
   const line = useMemo(
     () => points.filter((p) => p.kind !== "rider").map((p) => [p.lat, p.lng] as [number, number]),
     [points],
   );
   return (
-    <div className={`k-map ${tall ? "k-tall" : ""}`} style={tall ? undefined : { height }} aria-label="Delivery map">
-      <MapContainer center={[center.lat, center.lng]} zoom={14} style={{ height: "100%" }} zoomControl={false}>
+    <div
+      className={`k-map ${tall ? "k-tall" : ""}`}
+      style={tall ? undefined : { height }}
+      aria-label="Delivery map"
+    >
+      <MapContainer
+        center={[center.lat, center.lng]}
+        zoom={14}
+        style={{ height: "100%" }}
+        zoomControl={false}
+      >
         <TileLayer url={TILES} attribution={ATTRIBUTION} />
         {line.length > 1 ? (
           <Polyline positions={line} pathOptions={{ className: "k-route", weight: 4, dashArray: "6 8" }} />
@@ -161,7 +180,11 @@ export function ZoneEditor({
           <Polygon
             key={z.name}
             positions={z.ring.map((p) => [p.lat, p.lng] as [number, number])}
-            pathOptions={{ className: z.active ? "k-zone" : "k-zone k-zone-off", weight: 2, fillOpacity: 0.12 }}
+            pathOptions={{
+              className: z.active ? "k-zone" : "k-zone k-zone-off",
+              weight: 2,
+              fillOpacity: 0.12,
+            }}
           />
         ))}
         {draft.length > 1 ? (

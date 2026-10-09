@@ -1,7 +1,7 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { Icon, type IconName } from "../icons";
-import { Brand, IconButton } from "./basic";
+import { Brand, IconButton, type LinkLike } from "./basic";
 import { OfflineBanner } from "./feedback";
 
 export interface NavItem {
@@ -12,14 +12,6 @@ export interface NavItem {
   badge?: number;
   exact?: boolean;
 }
-
-type LinkLike = ComponentType<{
-  to: string;
-  className?: string;
-  children: ReactNode;
-  "aria-current"?: "page" | undefined;
-  onClick?: () => void;
-}>;
 
 const isCurrent = (path: string, item: NavItem) =>
   item.exact || item.to === "/" ? path === item.to : path === item.to || path.startsWith(`${item.to}/`);
