@@ -2,6 +2,9 @@ import { AuthGate, RoleApplication, SessionBoundary } from "@kleim/api-client";
 import { BottomNav, EmptyState, MobileShell, SkeletonList, type NavItem } from "@kleim/ui";
 import type { ReactNode } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { riderRoutes } from "./routes/extra";
+import { JobScreen } from "./routes/Job";
+import { ProfileScreen } from "./routes/Profile";
 
 const NAV: NavItem[] = [
   { to: "/", label: "Job", icon: "truck", exact: true },
@@ -34,7 +37,13 @@ export function App() {
       >
         <Shell>
           <Routes>
-            <Route path="*" element={<EmptyState title="Rider" text="Screens arrive module by module." />} />
+            <Route path="/" element={<JobScreen />} />
+            <Route path="/profile" element={<ProfileScreen />} />
+            {riderRoutes()}
+            <Route
+              path="*"
+              element={<EmptyState title="Coming soon" text="This screen arrives with its module." />}
+            />
           </Routes>
         </Shell>
       </AuthGate>

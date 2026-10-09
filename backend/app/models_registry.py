@@ -6,6 +6,7 @@ from app.cart import models as cart_models  # noqa: F401
 from app.catalog import models as catalog_models  # noqa: F401
 from app.core import config_store  # noqa: F401  (FeeConfig)
 from app.core.db import Base
+from app.delivery import models as delivery_models  # noqa: F401
 from app.identity import models as identity_models  # noqa: F401
 from app.orders import models as orders_models  # noqa: F401
 from app.payments import models as payments_models  # noqa: F401

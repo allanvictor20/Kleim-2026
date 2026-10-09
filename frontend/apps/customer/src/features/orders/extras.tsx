@@ -1,4 +1,5 @@
 import type { Order } from "./api";
+import { LivePanel } from "./LivePanel";
 import { PaymentPanel } from "./PaymentPanel";
 
 /** Payment panel (M6) sits at the top of the order screen. */
@@ -7,8 +8,8 @@ export function OrderTopExtras({ order }: { order: Order }) {
 }
 
 /** Map, rider and drop-off code (M7, M8). */
-export function OrderLiveExtras(_: { order: Order }) {
-  return null;
+export function OrderLiveExtras({ order }: { order: Order }) {
+  return <LivePanel order={order} />;
 }
 
 /** Server-sent events (M8); false means "keep polling". */

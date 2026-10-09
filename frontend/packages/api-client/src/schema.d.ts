@@ -812,6 +812,245 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/rider/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rider profile */
+        get: operations["get_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Vehicle, plate and verification documents */
+        patch: operations["update_profile"];
+        trace?: never;
+    };
+    "/rider/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Go online or offline */
+        patch: operations["availability"];
+        trace?: never;
+    };
+    "/rider/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open offer, current job and recent jobs */
+        get: operations["rider_deliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rider/deliveries/{delivery_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the offer */
+        post: operations["rider_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rider/deliveries/{delivery_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline the offer */
+        post: operations["rider_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rider/deliveries/{delivery_id}/arrive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arrived at pickup or drop-off */
+        post: operations["rider_arrive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rider/deliveries/{delivery_id}/pickup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm pickup with the store's code */
+        post: operations["rider_pickup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rider/deliveries/{delivery_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Item outcomes plus the customer's drop-off code */
+        post: operations["rider_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rider/deliveries/{delivery_id}/fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delivery failed: unreachable, refused, unsafe or other */
+        post: operations["rider_fail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rider/deliveries/{delivery_id}/return-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the return with the store's return code */
+        post: operations["rider_return_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/deliveries/{delivery_id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign or reassign a rider */
+        post: operations["ops_assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/deliveries/{delivery_id}/reattempt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a failed delivery out again */
+        post: operations["ops_reattempt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/deliveries/{delivery_id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return a failed delivery to the store */
+        post: operations["ops_return_to_store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ops/deliveries/{delivery_id}/reissue-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reissue a pickup, drop-off or return code (audited) */
+        post: operations["ops_reissue_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -892,6 +1131,28 @@ export interface components {
             expired: number;
             /** Best Sellers */
             best_sellers: components["schemas"]["BestSeller"][];
+        };
+        /** ArriveInput */
+        ArriveInput: {
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "pickup" | "dropoff";
+        };
+        /** AssignInput */
+        AssignInput: {
+            /**
+             * Rider Id
+             * Format: uuid
+             */
+            rider_id: string;
+        };
+        /** AvailabilityInput */
+        AvailabilityInput: {
+            /** Online */
+            online: boolean;
+            location?: components["schemas"]["GeoPoint"] | null;
         };
         /** BestSeller */
         BestSeller: {
@@ -1015,6 +1276,21 @@ export interface components {
              */
             children?: components["schemas"]["CategoryOut"][];
         };
+        /** CodeInput */
+        CodeInput: {
+            /** Code */
+            code: string;
+        };
+        /** CompleteInput */
+        CompleteInput: {
+            /** Code */
+            code: string;
+            /**
+             * Items
+             * @default []
+             */
+            items?: components["schemas"]["ItemOutcome"][];
+        };
         /** DeliveryInfo */
         DeliveryInfo: {
             /**
@@ -1048,6 +1324,55 @@ export interface components {
             /** Failure Reason */
             failure_reason?: string | null;
         };
+        /** DeliveryJob */
+        DeliveryJob: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Order Code */
+            order_code: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            pickup: components["schemas"]["Stop"];
+            dropoff: components["schemas"]["Stop"];
+            /** Items */
+            items: components["schemas"]["JobItem"][];
+            /** Try At Door */
+            try_at_door: boolean;
+            /** Distance Km */
+            distance_km: number;
+            /** Fee */
+            fee: number;
+            /** Earning */
+            earning: number;
+            /**
+             * Cod Amount
+             * @description Cash to collect if everything is kept
+             */
+            cod_amount: number;
+            /** Cash Collected */
+            cash_collected?: number | null;
+            /** Offer Expires At */
+            offer_expires_at?: string | null;
+            /** Arrived Dropoff At */
+            arrived_dropoff_at?: string | null;
+            /**
+             * Try On Minutes
+             * @default 10
+             */
+            try_on_minutes?: number;
+            /** Failure Reason */
+            failure_reason?: string | null;
+        };
         /** EventInput */
         EventInput: {
             /**
@@ -1065,6 +1390,16 @@ export interface components {
             metadata?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** FailInput */
+        FailInput: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "unreachable" | "refused" | "unsafe" | "other";
+            /** Note */
+            note?: string | null;
         };
         /** FavoriteInput */
         FavoriteInput: {
@@ -1136,6 +1471,41 @@ export interface components {
             /** Variants Created */
             variants_created: number;
         };
+        /** ItemOutcome */
+        ItemOutcome: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Returned Quantity */
+            returned_quantity: number;
+            /** Reason */
+            reason?: ("too_small" | "too_big" | "not_as_pictured" | "changed_mind" | "damaged" | "other") | null;
+        };
+        /** JobItem */
+        JobItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Product Name */
+            product_name: string;
+            /** Size */
+            size: string;
+            /** Colour */
+            colour: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit Price */
+            unit_price: number;
+            /**
+             * Returned Quantity
+             * @default 0
+             */
+            returned_quantity?: number;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -1150,6 +1520,11 @@ export interface components {
             /** Roles */
             roles: components["schemas"]["RoleOut"][];
             profile: components["schemas"]["ProfileOut"];
+        };
+        /** OpsActionInput */
+        OpsActionInput: {
+            /** Reason */
+            reason: string;
         };
         /** OpsCancelRequest */
         OpsCancelRequest: {
@@ -1618,6 +1993,14 @@ export interface components {
             /** Refresh Token */
             refresh_token?: string | null;
         };
+        /** ReissueInput */
+        ReissueInput: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pickup" | "dropoff" | "return";
+        };
         /** RejectRequest */
         RejectRequest: {
             /**
@@ -1627,6 +2010,16 @@ export interface components {
             reason: "out_of_stock" | "store_closing" | "other";
             /** Note */
             note?: string | null;
+        };
+        /** RiderDeliveries */
+        RiderDeliveries: {
+            offer?: components["schemas"]["DeliveryJob"] | null;
+            current?: components["schemas"]["DeliveryJob"] | null;
+            /**
+             * Recent
+             * @default []
+             */
+            recent?: components["schemas"]["DeliveryJob"][];
         };
         /** RiderInfo */
         RiderInfo: {
@@ -1644,6 +2037,35 @@ export interface components {
             lng?: number | null;
             /** Location At */
             location_at?: string | null;
+        };
+        /** RiderProfileInput */
+        RiderProfileInput: {
+            /** Vehicle Type */
+            vehicle_type?: ("boda" | "bicycle" | "car" | "foot") | null;
+            /** Plate Number */
+            plate_number?: string | null;
+            /** Kyc Documents */
+            kyc_documents?: {
+                [key: string]: string;
+            } | null;
+        };
+        /** RiderProfileOut */
+        RiderProfileOut: {
+            /** Online */
+            online: boolean;
+            /** Vehicle Type */
+            vehicle_type: string | null;
+            /** Plate Number */
+            plate_number: string | null;
+            /** Id Verified */
+            id_verified: boolean;
+            /** Cash Limit */
+            cash_limit: number;
+            /** Kyc Status */
+            kyc_status: string;
+            location?: components["schemas"]["GeoPoint"] | null;
+            /** Last Location At */
+            last_location_at?: string | null;
         };
         /** RoleOut */
         RoleOut: {
@@ -1817,6 +2239,23 @@ export interface components {
         StockUpdate: {
             /** Stock Quantity */
             stock_quantity: number;
+        };
+        /** Stop */
+        Stop: {
+            /** Name */
+            name: string;
+            /** Area */
+            area?: string | null;
+            /** Landmark */
+            landmark?: string | null;
+            /** Notes */
+            notes?: string | null;
+            location: components["schemas"]["GeoPoint"];
+            /**
+             * Phone
+             * @description Only during an active delivery (SDD §21)
+             */
+            phone?: string | null;
         };
         /** StoreInput */
         StoreInput: {
@@ -4244,6 +4683,622 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PendingPayment"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderProfileOut"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    update_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiderProfileInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderProfileOut"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    availability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderProfileOut"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_deliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderDeliveries"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_arrive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArriveInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_pickup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_fail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FailInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_return_items: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ops_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ops_reattempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpsActionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ops_return_to_store: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpsActionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ops_reissue_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                delivery_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReissueInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryJob"];
                 };
             };
             /** @description VALIDATION_ERROR or a business rule (see code) */

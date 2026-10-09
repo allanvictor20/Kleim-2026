@@ -1841,6 +1841,464 @@ paths:
         4XX:
           description: Error (SDD §15.1 shape)
           content: *id001
+  /rider/profile:
+    get:
+      tags:
+      - Rider
+      summary: Rider profile
+      operationId: get_profile
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderProfileOut'
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    patch:
+      tags:
+      - Rider
+      summary: Vehicle, plate and verification documents
+      operationId: update_profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiderProfileInput'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderProfileOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /rider/availability:
+    patch:
+      tags:
+      - Rider
+      summary: Go online or offline
+      operationId: availability
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityInput'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderProfileOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /rider/deliveries:
+    get:
+      tags:
+      - Rider
+      summary: Open offer, current job and recent jobs
+      operationId: rider_deliveries
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderDeliveries'
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /rider/deliveries/{delivery_id}/accept:
+    post:
+      tags:
+      - Rider
+      summary: Accept the offer
+      operationId: rider_accept
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /rider/deliveries/{delivery_id}/decline:
+    post:
+      tags:
+      - Rider
+      summary: Decline the offer
+      operationId: rider_decline
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /rider/deliveries/{delivery_id}/arrive:
+    post:
+      tags:
+      - Rider
+      summary: Arrived at pickup or drop-off
+      operationId: rider_arrive
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArriveInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /rider/deliveries/{delivery_id}/pickup:
+    post:
+      tags:
+      - Rider
+      summary: Confirm pickup with the store's code
+      operationId: rider_pickup
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /rider/deliveries/{delivery_id}/complete:
+    post:
+      tags:
+      - Rider
+      summary: Item outcomes plus the customer's drop-off code
+      operationId: rider_complete
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /rider/deliveries/{delivery_id}/fail:
+    post:
+      tags:
+      - Rider
+      summary: 'Delivery failed: unreachable, refused, unsafe or other'
+      operationId: rider_fail
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FailInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /rider/deliveries/{delivery_id}/return-items:
+    post:
+      tags:
+      - Rider
+      summary: Confirm the return with the store's return code
+      operationId: rider_return_items
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /ops/deliveries/{delivery_id}/assign:
+    post:
+      tags:
+      - Operations
+      summary: Assign or reassign a rider
+      operationId: ops_assign
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /ops/deliveries/{delivery_id}/reattempt:
+    post:
+      tags:
+      - Operations
+      summary: Send a failed delivery out again
+      operationId: ops_reattempt
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpsActionInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /ops/deliveries/{delivery_id}/return:
+    post:
+      tags:
+      - Operations
+      summary: Return a failed delivery to the store
+      operationId: ops_return_to_store
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpsActionInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /ops/deliveries/{delivery_id}/reissue-code:
+    post:
+      tags:
+      - Operations
+      summary: Reissue a pickup, drop-off or return code (audited)
+      operationId: ops_reissue_code
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReissueInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryJob'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
 components:
   schemas:
     AddressInput:
@@ -2009,6 +2467,44 @@ components:
       - expired
       - best_sellers
       title: Analytics
+    ArriveInput:
+      properties:
+        stage:
+          type: string
+          enum:
+          - pickup
+          - dropoff
+          title: Stage
+      additionalProperties: false
+      type: object
+      required:
+      - stage
+      title: ArriveInput
+    AssignInput:
+      properties:
+        rider_id:
+          type: string
+          format: uuid
+          title: Rider Id
+      additionalProperties: false
+      type: object
+      required:
+      - rider_id
+      title: AssignInput
+    AvailabilityInput:
+      properties:
+        online:
+          type: boolean
+          title: Online
+        location:
+          anyOf:
+          - $ref: '#/components/schemas/GeoPoint'
+          - type: 'null'
+      additionalProperties: false
+      type: object
+      required:
+      - online
+      title: AvailabilityInput
     BestSeller:
       properties:
         product_id:
@@ -2205,6 +2701,34 @@ components:
       - name
       - slug
       title: CategoryOut
+    CodeInput:
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{4}$
+          title: Code
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      title: CodeInput
+    CompleteInput:
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{4}$
+          title: Code
+        items:
+          items:
+            $ref: '#/components/schemas/ItemOutcome'
+          type: array
+          title: Items
+          default: []
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      title: CompleteInput
     DeliveryInfo:
       properties:
         id:
@@ -2250,6 +2774,92 @@ components:
       - id
       - status
       title: DeliveryInfo
+    DeliveryJob:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        order_id:
+          type: string
+          format: uuid
+          title: Order Id
+        order_code:
+          type: string
+          title: Order Code
+        status:
+          type: string
+          title: Status
+        title:
+          type: string
+          title: Title
+        pickup:
+          $ref: '#/components/schemas/Stop'
+        dropoff:
+          $ref: '#/components/schemas/Stop'
+        items:
+          items:
+            $ref: '#/components/schemas/JobItem'
+          type: array
+          title: Items
+        try_at_door:
+          type: boolean
+          title: Try At Door
+        distance_km:
+          type: number
+          title: Distance Km
+        fee:
+          type: integer
+          title: Fee
+        earning:
+          type: integer
+          title: Earning
+        cod_amount:
+          type: integer
+          title: Cod Amount
+          description: Cash to collect if everything is kept
+        cash_collected:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Cash Collected
+        offer_expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Offer Expires At
+        arrived_dropoff_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Arrived Dropoff At
+        try_on_minutes:
+          type: integer
+          title: Try On Minutes
+          default: 10
+        failure_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Failure Reason
+      type: object
+      required:
+      - id
+      - order_id
+      - order_code
+      - status
+      - title
+      - pickup
+      - dropoff
+      - items
+      - try_at_door
+      - distance_km
+      - fee
+      - earning
+      - cod_amount
+      title: DeliveryJob
     EventInput:
       properties:
         event_type:
@@ -2294,6 +2904,27 @@ components:
       required:
       - event_type
       title: EventInput
+    FailInput:
+      properties:
+        reason:
+          type: string
+          enum:
+          - unreachable
+          - refused
+          - unsafe
+          - other
+          title: Reason
+        note:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Note
+      additionalProperties: false
+      type: object
+      required:
+      - reason
+      title: FailInput
     FavoriteInput:
       properties:
         target_type:
@@ -2418,6 +3049,69 @@ components:
       - products_created
       - variants_created
       title: ImportResult
+    ItemOutcome:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        returned_quantity:
+          type: integer
+          maximum: 20.0
+          minimum: 0.0
+          title: Returned Quantity
+        reason:
+          anyOf:
+          - type: string
+            enum:
+            - too_small
+            - too_big
+            - not_as_pictured
+            - changed_mind
+            - damaged
+            - other
+          - type: 'null'
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - returned_quantity
+      title: ItemOutcome
+    JobItem:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        product_name:
+          type: string
+          title: Product Name
+        size:
+          type: string
+          title: Size
+        colour:
+          type: string
+          title: Colour
+        quantity:
+          type: integer
+          title: Quantity
+        unit_price:
+          type: integer
+          title: Unit Price
+        returned_quantity:
+          type: integer
+          title: Returned Quantity
+          default: 0
+      type: object
+      required:
+      - id
+      - product_name
+      - size
+      - colour
+      - quantity
+      - unit_price
+      title: JobItem
     MeOut:
       properties:
         id:
@@ -2447,6 +3141,18 @@ components:
       - roles
       - profile
       title: MeOut
+    OpsActionInput:
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 3
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - reason
+      title: OpsActionInput
     OpsCancelRequest:
       properties:
         reason:
@@ -3360,6 +4066,20 @@ components:
       additionalProperties: false
       type: object
       title: RefreshRequest
+    ReissueInput:
+      properties:
+        kind:
+          type: string
+          enum:
+          - pickup
+          - dropoff
+          - return
+          title: Kind
+      additionalProperties: false
+      type: object
+      required:
+      - kind
+      title: ReissueInput
     RejectRequest:
       properties:
         reason:
@@ -3380,6 +4100,24 @@ components:
       required:
       - reason
       title: RejectRequest
+    RiderDeliveries:
+      properties:
+        offer:
+          anyOf:
+          - $ref: '#/components/schemas/DeliveryJob'
+          - type: 'null'
+        current:
+          anyOf:
+          - $ref: '#/components/schemas/DeliveryJob'
+          - type: 'null'
+        recent:
+          items:
+            $ref: '#/components/schemas/DeliveryJob'
+          type: array
+          title: Recent
+          default: []
+      type: object
+      title: RiderDeliveries
     RiderInfo:
       properties:
         name:
@@ -3420,6 +4158,77 @@ components:
       required:
       - name
       title: RiderInfo
+    RiderProfileInput:
+      properties:
+        vehicle_type:
+          anyOf:
+          - type: string
+            enum:
+            - boda
+            - bicycle
+            - car
+            - foot
+          - type: 'null'
+          title: Vehicle Type
+        plate_number:
+          anyOf:
+          - type: string
+            maxLength: 20
+          - type: 'null'
+          title: Plate Number
+        kyc_documents:
+          anyOf:
+          - additionalProperties:
+              type: string
+            type: object
+          - type: 'null'
+          title: Kyc Documents
+      additionalProperties: false
+      type: object
+      title: RiderProfileInput
+    RiderProfileOut:
+      properties:
+        online:
+          type: boolean
+          title: Online
+        vehicle_type:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vehicle Type
+        plate_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Plate Number
+        id_verified:
+          type: boolean
+          title: Id Verified
+        cash_limit:
+          type: integer
+          title: Cash Limit
+        kyc_status:
+          type: string
+          title: Kyc Status
+        location:
+          anyOf:
+          - $ref: '#/components/schemas/GeoPoint'
+          - type: 'null'
+        last_location_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Location At
+      type: object
+      required:
+      - online
+      - vehicle_type
+      - plate_number
+      - id_verified
+      - cash_limit
+      - kyc_status
+      title: RiderProfileOut
     RoleOut:
       properties:
         role:
@@ -3737,6 +4546,39 @@ components:
       required:
       - stock_quantity
       title: StockUpdate
+    Stop:
+      properties:
+        name:
+          type: string
+          title: Name
+        area:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Area
+        landmark:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Landmark
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+        location:
+          $ref: '#/components/schemas/GeoPoint'
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+          description: Only during an active delivery (SDD §21)
+      type: object
+      required:
+      - name
+      - location
+      title: Stop
     StoreInput:
       properties:
         name:

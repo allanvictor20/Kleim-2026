@@ -478,7 +478,32 @@ async def seed_zones(session: AsyncSession, users: dict[str, User]) -> None:
     await session.flush()
 
 
-EXTRA_SEEDERS: list[Any] = [seed_zones]
+async def seed_riders(session: AsyncSession, users: dict[str, User]) -> None:
+    """Approved riders with a profile; they start offline (README seed accounts)."""
+    from app.delivery.models import RiderProfile
+
+    for phone, plate, (lat, lng) in [
+        ("+256700000003", "UEX 123K", (0.3150, 32.5800)),
+        ("+256700000006", "UEY 456L", (0.3330, 32.5700)),
+    ]:
+        user = users[phone]
+        if await session.get(RiderProfile, user.id) is None:
+            session.add(
+                RiderProfile(
+                    user_id=user.id,
+                    availability_status="offline",
+                    vehicle_type="boda",
+                    plate_number=plate,
+                    id_verified=True,
+                    cash_limit=200000,
+                    current_location=point_wkt(lat, lng),
+                    kyc_status="verified",
+                )
+            )
+    await session.flush()
+
+
+EXTRA_SEEDERS: list[Any] = [seed_zones, seed_riders]
 
 
 async def main(perf: int) -> None:

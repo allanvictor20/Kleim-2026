@@ -46,9 +46,19 @@ async def reconcile_payments(ctx: dict[str, Any]) -> dict[str, int]:
     return await with_session(reconcile)
 
 
-FUNCTIONS: list[Job] = [heartbeat, expire_unanswered_orders, reconcile_payments]
+# ------------------------------------------------------------------ M7 delivery
+
+
+async def expire_rider_offers(ctx: dict[str, Any]) -> int:
+    from app.delivery.service import expire_offers
+
+    return await with_session(expire_offers)
+
+
+FUNCTIONS: list[Job] = [heartbeat, expire_unanswered_orders, reconcile_payments, expire_rider_offers]
 CRON_JOBS: list[CronJob] = [
     cron(heartbeat, minute=set(range(0, 60, 5)), run_at_startup=False),
     cron(expire_unanswered_orders, second={0, 30}, run_at_startup=True),
     cron(reconcile_payments, second={15}, run_at_startup=False),
+    cron(expire_rider_offers, second=set(range(0, 60, 5)), run_at_startup=False),
 ]

@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.addresses.router import router as addresses_router
 from app.cart.router import router as cart_router
 from app.catalog.router import router as catalog_router
+from app.delivery.router import router as delivery_router
 from app.identity.router import router as identity_router
 from app.orders.router import router as orders_router
 from app.payments.router import router as payments_router
@@ -25,5 +26,6 @@ for router in (
     pricing_router,
     orders_router,
     payments_router,
+    delivery_router,
 ):
     api_router.include_router(router)

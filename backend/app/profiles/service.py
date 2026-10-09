@@ -119,3 +119,12 @@ async def on_address_deleted(session: AsyncSession, event: Any) -> None:
     profile = await repository.get(session, uuid.UUID(event.payload["user_id"]))
     if profile and str(profile.default_address_id) == event.payload["address_id"]:
         profile.default_address_id = None
+
+
+async def display_names(session: AsyncSession, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    out: dict[uuid.UUID, str] = {}
+    for uid in set(user_ids):
+        profile = await repository.get(session, uid)
+        if profile and profile.display_name:
+            out[uid] = profile.display_name
+    return out
