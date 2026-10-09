@@ -91,6 +91,28 @@ async def prune_otp_codes(ctx: dict[str, Any]) -> int:
     return await with_session(prune_otps)
 
 
+# ------------------------------------------------------------------ M9 ledger and payouts
+
+
+async def weekly_payout_batch(ctx: dict[str, Any]) -> int:
+    from app.payouts.service import create_batch
+
+    _batch, payouts = await with_session(lambda s: create_batch(s, None))
+    return len(payouts)
+
+
+async def ledger_balance_check(ctx: dict[str, Any]) -> int:
+    """Nightly: any transaction that does not sum to zero is an incident (Database Design §5.4)."""
+    import logging
+
+    from app.ledger.service import unbalanced_transactions
+
+    bad = await with_session(unbalanced_transactions)
+    if bad:
+        logging.getLogger("kleim.ledger").error("Unbalanced ledger transactions: %s", [str(b) for b in bad])
+    return len(bad)
+
+
 FUNCTIONS: list[Job] = [
     heartbeat,
     expire_unanswered_orders,
@@ -100,6 +122,8 @@ FUNCTIONS: list[Job] = [
     remind_sellers,
     prune_rider_locations,
     prune_otp_codes,
+    weekly_payout_batch,
+    ledger_balance_check,
 ]
 CRON_JOBS: list[CronJob] = [
     cron(heartbeat, minute=set(range(0, 60, 5)), run_at_startup=False),
@@ -109,4 +133,6 @@ CRON_JOBS: list[CronJob] = [
     cron(remind_sellers, second={20, 50}, run_at_startup=False),
     cron(prune_rider_locations, hour={0}, minute={30}, run_at_startup=False),  # 03:30 EAT
     cron(prune_otp_codes, hour={0}, minute={40}, run_at_startup=False),
+    cron(weekly_payout_batch, weekday={0}, hour={3}, minute={0}, run_at_startup=False),  # Monday 06:00 EAT
+    cron(ledger_balance_check, hour={23}, minute={0}, run_at_startup=False),  # 02:00 EAT
 ]

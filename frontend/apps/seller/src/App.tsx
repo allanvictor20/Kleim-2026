@@ -11,6 +11,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-r
 import { useStoreStream } from "./lib/live";
 import { useCurrentStore } from "./lib/api";
 import { OrdersScreen } from "./routes/Orders";
+import { PayoutsScreen } from "./routes/Payouts";
 import { ProductEditScreen } from "./routes/ProductEdit";
 import { ProductsScreen } from "./routes/Products";
 import { StockScreen } from "./routes/Stock";
@@ -129,7 +130,7 @@ export function App() {
               path="/payouts"
               element={
                 <RequireStore>
-                  <Soon title="Payouts" />
+                  <PayoutsScreen />
                 </RequireStore>
               }
             />

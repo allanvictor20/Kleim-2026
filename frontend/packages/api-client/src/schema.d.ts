@@ -1171,10 +1171,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/finance/reports/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ledger report by period */
+        get: operations["ledger_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payable, held, pending and paid totals */
+        get: operations["seller_balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payout history with per-order net (sale minus commission) */
+        get: operations["seller_payouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rider/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Earnings, cash held and remittances */
+        get: operations["rider_earnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/payouts/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate a payout batch */
+        post: operations["create_batch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payouts by status */
+        get: operations["list_payouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/payouts/{payout_id}/mark-paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the transfer reference */
+        post: operations["mark_paid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/remittances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent remittances */
+        get: operations["list_remittances"];
+        put?: never;
+        /** Record rider cash remitted */
+        post: operations["record_remittance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance/riders/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cash held and earnings due per rider */
+        get: operations["riders_cash"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountTotal */
+        AccountTotal: {
+            /** Owner Type */
+            owner_type: string;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Account Type */
+            account_type: string;
+            /** Balance */
+            balance: number;
+            /** Display */
+            display: number;
+        };
         /** AddressInput */
         AddressInput: {
             /**
@@ -1273,6 +1440,18 @@ export interface components {
             /** Online */
             online: boolean;
             location?: components["schemas"]["GeoPoint"] | null;
+        };
+        /** BatchOut */
+        BatchOut: {
+            /**
+             * Batch Id
+             * Format: uuid
+             */
+            batch_id: string;
+            /** Payouts */
+            payouts: components["schemas"]["PayoutOut"][];
+            /** Total */
+            total: number;
         };
         /** BestSeller */
         BestSeller: {
@@ -1626,6 +1805,26 @@ export interface components {
              */
             returned_quantity?: number;
         };
+        /** LedgerReport */
+        LedgerReport: {
+            /** Start */
+            start: string | null;
+            /** End */
+            end: string | null;
+            /** Accounts */
+            accounts: components["schemas"]["AccountTotal"][];
+            /** Platform */
+            platform: {
+                [key: string]: number;
+            };
+            /** Unbalanced Transactions */
+            unbalanced_transactions: string[];
+        };
+        /** MarkPaidInput */
+        MarkPaidInput: {
+            /** Reference */
+            reference: string;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -1739,6 +1938,21 @@ export interface components {
              */
             returned_quantity?: number;
         };
+        /** OrderNet */
+        OrderNet: {
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Net */
+            net: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
         /** OrderOut */
         OrderOut: {
             /**
@@ -1840,6 +2054,40 @@ export interface components {
             expires_at: string | null;
             /** Provider Reference */
             provider_reference?: string | null;
+        };
+        /** PayoutOut */
+        PayoutOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Beneficiary Type */
+            beneficiary_type: string;
+            /**
+             * Beneficiary Id
+             * Format: uuid
+             */
+            beneficiary_id: string;
+            /** Amount */
+            amount: number;
+            /** Method */
+            method: string;
+            /** Account */
+            account: string | null;
+            /** Reference */
+            reference: string | null;
+            /** Status */
+            status: string;
+            /** Batch Id */
+            batch_id: string | null;
+            /** Paid At */
+            paid_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** PendingPayment */
         PendingPayment: {
@@ -2184,6 +2432,61 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** RemittanceInput */
+        RemittanceInput: {
+            /**
+             * Rider Id
+             * Format: uuid
+             */
+            rider_id: string;
+            /** Amount */
+            amount: number;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "mtn" | "airtel" | "cash" | "bank";
+            /** Reference */
+            reference?: string | null;
+        };
+        /** RemittanceOut */
+        RemittanceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Rider Id
+             * Format: uuid
+             */
+            rider_id: string;
+            /** Amount */
+            amount: number;
+            /** Method */
+            method: string;
+            /** Reference */
+            reference: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** RiderCash */
+        RiderCash: {
+            /**
+             * Rider Id
+             * Format: uuid
+             */
+            rider_id: string;
+            /** Phone */
+            phone: string | null;
+            /** Cash Held */
+            cash_held: number;
+            /** Earnings Due */
+            earnings_due: number;
+        };
         /** RiderDeliveries */
         RiderDeliveries: {
             offer?: components["schemas"]["DeliveryJob"] | null;
@@ -2193,6 +2496,27 @@ export interface components {
              * @default []
              */
             recent?: components["schemas"]["DeliveryJob"][];
+        };
+        /** RiderEarnings */
+        RiderEarnings: {
+            /** Today */
+            today: number;
+            /** Week */
+            week: number;
+            /** Earnings Due */
+            earnings_due: number;
+            /** Cash Held */
+            cash_held: number;
+            /** Pending Payout */
+            pending_payout: number;
+            /** Paid Total */
+            paid_total: number;
+            /** Cash Limit */
+            cash_limit?: number | null;
+            /** Remittances */
+            remittances: components["schemas"]["RemittanceOut"][];
+            /** Payouts */
+            payouts: components["schemas"]["PayoutOut"][];
         };
         /** RiderInfo */
         RiderInfo: {
@@ -2254,6 +2578,33 @@ export interface components {
              * @enum {string}
              */
             role: "seller" | "rider";
+        };
+        /** SellerBalance */
+        SellerBalance: {
+            /**
+             * Store Id
+             * Format: uuid
+             */
+            store_id: string;
+            /** Payable Total */
+            payable_total: number;
+            /** Held */
+            held: number;
+            /** Pending Payout */
+            pending_payout: number;
+            /** Available */
+            available: number;
+            /** Paid Total */
+            paid_total: number;
+            /** Hold Hours */
+            hold_hours: number;
+        };
+        /** SellerPayouts */
+        SellerPayouts: {
+            /** Payouts */
+            payouts: components["schemas"]["PayoutOut"][];
+            /** Orders */
+            orders: components["schemas"]["OrderNet"][];
         };
         /** SellerProduct */
         SellerProduct: {
@@ -5784,6 +6135,380 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ledger_report: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerReport"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    seller_balance: {
+        parameters: {
+            query?: {
+                store_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerBalance"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    seller_payouts: {
+        parameters: {
+            query?: {
+                store_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerPayouts"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    rider_earnings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderEarnings"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    create_batch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchOut"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    list_payouts: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "paid" | "cancelled") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutOut"][];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    mark_paid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkPaidInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutOut"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    list_remittances: {
+        parameters: {
+            query?: {
+                rider_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceOut"][];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    record_remittance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittanceInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceOut"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    riders_cash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderCash"][];
                 };
             };
             /** @description Error (SDD §15.1 shape) */

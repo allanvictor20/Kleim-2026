@@ -2,6 +2,7 @@
 
 from app.core.events import bus
 from app.delivery import events as delivery_events
+from app.ledger import events as ledger_events
 from app.notifications import events as notifications_events
 from app.payments import events as payments_events
 from app.profiles import events as profiles_events
@@ -15,5 +16,12 @@ def register_handlers() -> None:
     if _registered:
         return
     _registered = True
-    for module in (profiles_events, payments_events, delivery_events, tracking_events, notifications_events):
+    for module in (
+        profiles_events,
+        payments_events,
+        delivery_events,
+        ledger_events,
+        tracking_events,
+        notifications_events,
+    ):
         module.register(bus)

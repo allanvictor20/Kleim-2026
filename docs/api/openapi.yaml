@@ -2519,8 +2519,327 @@ paths:
           content: *id001
       security:
       - HTTPBearer: []
+  /finance/reports/ledger:
+    get:
+      tags:
+      - Finance
+      summary: Ledger report by period
+      operationId: ledger_report
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: start
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Start
+      - name: end
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: End
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerReport'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /seller/balance:
+    get:
+      tags:
+      - Seller payouts
+      summary: Payable, held, pending and paid totals
+      operationId: seller_balance
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: store_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Store Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerBalance'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /seller/payouts:
+    get:
+      tags:
+      - Seller payouts
+      summary: Payout history with per-order net (sale minus commission)
+      operationId: seller_payouts
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: store_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Store Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SellerPayouts'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /rider/earnings:
+    get:
+      tags:
+      - Rider
+      summary: Earnings, cash held and remittances
+      operationId: rider_earnings
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderEarnings'
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /finance/payouts/batch:
+    post:
+      tags:
+      - Finance
+      summary: Generate a payout batch
+      operationId: create_batch
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchOut'
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /finance/payouts:
+    get:
+      tags:
+      - Finance
+      summary: Payouts by status
+      operationId: list_payouts
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - pending
+            - paid
+            - cancelled
+            type: string
+          - type: 'null'
+          title: Status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayoutOut'
+                title: Response List Payouts
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /finance/payouts/{payout_id}/mark-paid:
+    post:
+      tags:
+      - Finance
+      summary: Record the transfer reference
+      operationId: mark_paid
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: payout_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Payout Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkPaidInput'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /finance/remittances:
+    post:
+      tags:
+      - Finance
+      summary: Record rider cash remitted
+      operationId: record_remittance
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemittanceInput'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RemittanceOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+    get:
+      tags:
+      - Finance
+      summary: Recent remittances
+      operationId: list_remittances
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: rider_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Rider Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RemittanceOut'
+                title: Response List Remittances
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /finance/riders/cash:
+    get:
+      tags:
+      - Finance
+      summary: Cash held and earnings due per rider
+      operationId: riders_cash
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RiderCash'
+                type: array
+                title: Response Riders Cash
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
 components:
   schemas:
+    AccountTotal:
+      properties:
+        owner_type:
+          type: string
+          title: Owner Type
+        owner_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Owner Id
+        account_type:
+          type: string
+          title: Account Type
+        balance:
+          type: integer
+          title: Balance
+        display:
+          type: integer
+          title: Display
+      type: object
+      required:
+      - owner_type
+      - owner_id
+      - account_type
+      - balance
+      - display
+      title: AccountTotal
     AddressInput:
       properties:
         label:
@@ -2725,6 +3044,26 @@ components:
       required:
       - online
       title: AvailabilityInput
+    BatchOut:
+      properties:
+        batch_id:
+          type: string
+          format: uuid
+          title: Batch Id
+        payouts:
+          items:
+            $ref: '#/components/schemas/PayoutOut'
+          type: array
+          title: Payouts
+        total:
+          type: integer
+          title: Total
+      type: object
+      required:
+      - batch_id
+      - payouts
+      - total
+      title: BatchOut
     BestSeller:
       properties:
         product_id:
@@ -3332,6 +3671,56 @@ components:
       - quantity
       - unit_price
       title: JobItem
+    LedgerReport:
+      properties:
+        start:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Start
+        end:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: End
+        accounts:
+          items:
+            $ref: '#/components/schemas/AccountTotal'
+          type: array
+          title: Accounts
+        platform:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Platform
+        unbalanced_transactions:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Unbalanced Transactions
+      type: object
+      required:
+      - start
+      - end
+      - accounts
+      - platform
+      - unbalanced_transactions
+      title: LedgerReport
+    MarkPaidInput:
+      properties:
+        reference:
+          type: string
+          maxLength: 80
+          minLength: 3
+          title: Reference
+      additionalProperties: false
+      type: object
+      required:
+      - reference
+      title: MarkPaidInput
     MeOut:
       properties:
         id:
@@ -3552,6 +3941,25 @@ components:
       - quantity
       - unit_price
       title: OrderItemOut
+    OrderNet:
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          title: Order Id
+        net:
+          type: integer
+          title: Net
+        at:
+          type: string
+          format: date-time
+          title: At
+      type: object
+      required:
+      - order_id
+      - net
+      - at
+      title: OrderNet
     OrderOut:
       properties:
         id:
@@ -3756,6 +4164,68 @@ components:
       - max_prompts
       - expires_at
       title: PaymentInfo
+    PayoutOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        beneficiary_type:
+          type: string
+          title: Beneficiary Type
+        beneficiary_id:
+          type: string
+          format: uuid
+          title: Beneficiary Id
+        amount:
+          type: integer
+          title: Amount
+        method:
+          type: string
+          title: Method
+        account:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Account
+        reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reference
+        status:
+          type: string
+          title: Status
+        batch_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Batch Id
+        paid_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Paid At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - beneficiary_type
+      - beneficiary_id
+      - amount
+      - method
+      - account
+      - reference
+      - status
+      - batch_id
+      - paid_at
+      - created_at
+      title: PayoutOut
     PendingPayment:
       properties:
         id:
@@ -4413,6 +4883,95 @@ components:
       required:
       - reason
       title: RejectRequest
+    RemittanceInput:
+      properties:
+        rider_id:
+          type: string
+          format: uuid
+          title: Rider Id
+        amount:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Amount
+        method:
+          type: string
+          enum:
+          - mtn
+          - airtel
+          - cash
+          - bank
+          title: Method
+        reference:
+          anyOf:
+          - type: string
+            maxLength: 80
+          - type: 'null'
+          title: Reference
+      additionalProperties: false
+      type: object
+      required:
+      - rider_id
+      - amount
+      - method
+      title: RemittanceInput
+    RemittanceOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        rider_id:
+          type: string
+          format: uuid
+          title: Rider Id
+        amount:
+          type: integer
+          title: Amount
+        method:
+          type: string
+          title: Method
+        reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reference
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - rider_id
+      - amount
+      - method
+      - reference
+      - created_at
+      title: RemittanceOut
+    RiderCash:
+      properties:
+        rider_id:
+          type: string
+          format: uuid
+          title: Rider Id
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        cash_held:
+          type: integer
+          title: Cash Held
+        earnings_due:
+          type: integer
+          title: Earnings Due
+      type: object
+      required:
+      - rider_id
+      - phone
+      - cash_held
+      - earnings_due
+      title: RiderCash
     RiderDeliveries:
       properties:
         offer:
@@ -4431,6 +4990,52 @@ components:
           default: []
       type: object
       title: RiderDeliveries
+    RiderEarnings:
+      properties:
+        today:
+          type: integer
+          title: Today
+        week:
+          type: integer
+          title: Week
+        earnings_due:
+          type: integer
+          title: Earnings Due
+        cash_held:
+          type: integer
+          title: Cash Held
+        pending_payout:
+          type: integer
+          title: Pending Payout
+        paid_total:
+          type: integer
+          title: Paid Total
+        cash_limit:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Cash Limit
+        remittances:
+          items:
+            $ref: '#/components/schemas/RemittanceOut'
+          type: array
+          title: Remittances
+        payouts:
+          items:
+            $ref: '#/components/schemas/PayoutOut'
+          type: array
+          title: Payouts
+      type: object
+      required:
+      - today
+      - week
+      - earnings_due
+      - cash_held
+      - pending_payout
+      - paid_total
+      - remittances
+      - payouts
+      title: RiderEarnings
     RiderInfo:
       properties:
         name:
@@ -4568,6 +5173,57 @@ components:
       required:
       - role
       title: RoleRequest
+    SellerBalance:
+      properties:
+        store_id:
+          type: string
+          format: uuid
+          title: Store Id
+        payable_total:
+          type: integer
+          title: Payable Total
+        held:
+          type: integer
+          title: Held
+        pending_payout:
+          type: integer
+          title: Pending Payout
+        available:
+          type: integer
+          title: Available
+        paid_total:
+          type: integer
+          title: Paid Total
+        hold_hours:
+          type: integer
+          title: Hold Hours
+      type: object
+      required:
+      - store_id
+      - payable_total
+      - held
+      - pending_payout
+      - available
+      - paid_total
+      - hold_hours
+      title: SellerBalance
+    SellerPayouts:
+      properties:
+        payouts:
+          items:
+            $ref: '#/components/schemas/PayoutOut'
+          type: array
+          title: Payouts
+        orders:
+          items:
+            $ref: '#/components/schemas/OrderNet'
+          type: array
+          title: Orders
+      type: object
+      required:
+      - payouts
+      - orders
+      title: SellerPayouts
     SellerProduct:
       properties:
         id:

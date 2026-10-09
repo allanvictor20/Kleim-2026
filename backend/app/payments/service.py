@@ -334,7 +334,12 @@ async def mark_refund(
     await bus.publish(
         session,
         f"refund.{status}",
-        {"refund_id": str(refund.id), "order_id": str(refund.order_id), "amount": refund.amount},
+        {
+            "refund_id": str(refund.id),
+            "order_id": str(refund.order_id),
+            "amount": refund.amount,
+            "prepaid": refund.payment_id is not None,
+        },
     )
     await commit(session)
     return refund
