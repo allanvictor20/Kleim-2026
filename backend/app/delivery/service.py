@@ -671,3 +671,9 @@ async def locked_codes(session: AsyncSession, deliveries: list[Delivery]) -> lis
 
 def since(minutes: int) -> datetime:
     return clock.now() - timedelta(minutes=minutes)
+
+
+async def dropoff_code_for(session: AsyncSession, order_id: uuid.UUID) -> str | None:
+    """For the customer's 'on the way' SMS only (the customer gives this code)."""
+    d = await repository.by_order(session, order_id)
+    return codes.reveal(d.id, "dropoff", d.dropoff_code_hash) if d else None

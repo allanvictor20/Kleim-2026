@@ -7,12 +7,14 @@ from app.cart.router import router as cart_router
 from app.catalog.router import router as catalog_router
 from app.delivery.router import router as delivery_router
 from app.identity.router import router as identity_router
+from app.notifications.router import router as notifications_router
 from app.orders.router import router as orders_router
 from app.payments.router import router as payments_router
 from app.pricing.router import router as pricing_router
 from app.profiles.router import router as profiles_router
 from app.search.router import router as search_router
 from app.stores.router import router as stores_router
+from app.tracking.router import router as tracking_router
 
 api_router = APIRouter()
 for router in (
@@ -27,5 +29,7 @@ for router in (
     orders_router,
     payments_router,
     delivery_router,
+    tracking_router,
+    notifications_router,
 ):
     api_router.include_router(router)

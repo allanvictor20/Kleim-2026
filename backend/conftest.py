@@ -31,7 +31,7 @@ from app.integrations.push import FakePush, set_push  # noqa: E402
 from app.integrations.sms import ConsoleSms, set_sms  # noqa: E402
 from app.integrations.storage import LocalStorage, set_storage  # noqa: E402
 
-BACKEND_DIR = Path(__file__).resolve().parents[1]
+BACKEND_DIR = Path(__file__).resolve().parent
 KEEP_TABLES = {"alembic_version", "spatial_ref_sys", "fee_configs"}
 
 _db_ok: bool | None = None

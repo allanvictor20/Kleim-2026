@@ -1,33 +1,40 @@
 /**
- * Server-Sent Events for order timelines (ADR-009). EventSource cannot send headers, so the access
- * token goes in the query string for this stream only. The browser resends Last-Event-ID on
- * reconnect so missed events are replayed. Falls back to polling when SSE keeps failing.
+ * Server-Sent Events for order timelines and the seller dashboard (ADR-009). EventSource cannot send
+ * headers, so the access token goes in the query string for these streams only. The browser resends
+ * Last-Event-ID on reconnect so missed events are replayed. After repeated failures the caller is told
+ * to fall back to polling.
  */
 import { API_BASE } from "./client";
 import { useAuthStore } from "./auth-store";
 
-export interface OrderStreamEvent {
+export interface StreamEvent {
   type: "order.status" | "rider.location" | "delivery.status";
   data: Record<string, unknown>;
 }
 
-export function subscribeOrderEvents(
-  orderId: string,
-  onEvent: (e: OrderStreamEvent) => void,
-  onFallback?: () => void,
+const TYPES = ["order.status", "rider.location", "delivery.status"] as const;
+
+function subscribe(
+  path: string,
+  onEvent: (e: StreamEvent) => void,
+  onHealth?: (live: boolean) => void,
 ): () => void {
   let es: EventSource | null = null;
   let failures = 0;
   let closed = false;
+  let retryTimer: number | undefined;
 
   const open = () => {
     const token = useAuthStore.getState().accessToken ?? "";
-    es = new EventSource(`${API_BASE}/orders/${orderId}/events?access_token=${encodeURIComponent(token)}`);
-    for (const type of ["order.status", "rider.location", "delivery.status"] as const) {
+    es = new EventSource(`${API_BASE}${path}?access_token=${encodeURIComponent(token)}`);
+    es.onopen = () => {
+      failures = 0;
+      onHealth?.(true);
+    };
+    for (const type of TYPES) {
       es.addEventListener(type, (msg) => {
-        failures = 0;
         try {
-          onEvent({ type, data: JSON.parse((msg as MessageEvent).data) });
+          onEvent({ type, data: JSON.parse((msg as MessageEvent).data) as Record<string, unknown> });
         } catch {
           /* ignore malformed event */
         }
@@ -37,16 +44,33 @@ export function subscribeOrderEvents(
       failures += 1;
       if (failures >= 3 && es) {
         es.close();
-        onFallback?.();
-        if (!closed) window.setTimeout(open, 30_000);
+        onHealth?.(false);
+        if (!closed) retryTimer = window.setTimeout(open, 30_000); // token may have refreshed meanwhile
       }
     };
   };
   open();
   return () => {
     closed = true;
+    window.clearTimeout(retryTimer);
     es?.close();
   };
+}
+
+export function subscribeOrderEvents(
+  orderId: string,
+  onEvent: (e: StreamEvent) => void,
+  onHealth?: (live: boolean) => void,
+): () => void {
+  return subscribe(`/orders/${orderId}/events`, onEvent, onHealth);
+}
+
+export function subscribeStoreEvents(
+  storeId: string,
+  onEvent: (e: StreamEvent) => void,
+  onHealth?: (live: boolean) => void,
+): () => void {
+  return subscribe(`/seller/stores/${storeId}/events`, onEvent, onHealth);
 }
 
 /** Rider WebSocket URL (offers in, location out). */

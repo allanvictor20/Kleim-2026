@@ -2299,6 +2299,226 @@ paths:
         4XX:
           description: Error (SDD §15.1 shape)
           content: *id001
+  /orders/{order_id}/events:
+    get:
+      tags:
+      - Orders
+      summary: 'Server-Sent Events: order.status, delivery.status and rider.location (after pickup)'
+      operationId: order_events
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      - name: since
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Same as Last-Event-ID for clients that cannot set headers
+          title: Since
+        description: Same as Last-Event-ID for clients that cannot set headers
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last-Event-Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            text/event-stream: {}
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /seller/stores/{store_id}/events:
+    get:
+      tags:
+      - Orders
+      - Seller orders
+      summary: Server-Sent Events for every order of a store (seller dashboard)
+      operationId: store_events
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: store_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Store Id
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Last-Event-Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            text/event-stream: {}
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /notifications:
+    get:
+      tags:
+      - Notifications
+      summary: In-app notifications, newest first
+      operationId: list_notifications
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /notifications/{notification_id}/read:
+    post:
+      tags:
+      - Notifications
+      summary: Mark one notification read
+      operationId: mark_read
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: notification_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Notification Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /notifications/read-all:
+    post:
+      tags:
+      - Notifications
+      summary: Mark all notifications read
+      operationId: mark_all_read
+      responses:
+        '204':
+          description: Successful Response
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /me/push-tokens:
+    post:
+      tags:
+      - Notifications
+      - Me
+      summary: Register this device for push
+      operationId: push_token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushTokenInput'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /me/notification-settings:
+    get:
+      tags:
+      - Notifications
+      - Me
+      summary: Push preferences (order-critical messages cannot be muted)
+      operationId: get_settings
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    put:
+      tags:
+      - Notifications
+      - Me
+      summary: Mute or unmute non-critical push
+      operationId: put_settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationSettings'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSettings'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
 components:
   schemas:
     AddressInput:
@@ -3141,6 +3361,79 @@ components:
       - roles
       - profile
       title: MeOut
+    NotificationOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        type:
+          type: string
+          title: Type
+        title:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Title
+        body:
+          type: string
+          title: Body
+        data:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Data
+        read_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Read At
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - type
+      - title
+      - body
+      - data
+      - read_at
+      - created_at
+      title: NotificationOut
+    NotificationPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/NotificationOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+        unread:
+          type: integer
+          title: Unread
+          default: 0
+      type: object
+      required:
+      - items
+      title: NotificationPage
+    NotificationSettings:
+      properties:
+        mute_push:
+          type: boolean
+          title: Mute Push
+      additionalProperties: false
+      type: object
+      required:
+      - mute_push
+      title: NotificationSettings
     OpsActionInput:
       properties:
         reason:
@@ -3937,6 +4230,26 @@ components:
       additionalProperties: false
       type: object
       title: ProfileUpdate
+    PushTokenInput:
+      properties:
+        token:
+          type: string
+          maxLength: 4096
+          minLength: 10
+          title: Token
+        platform:
+          type: string
+          enum:
+          - web
+          - android
+          - ios
+          title: Platform
+          default: web
+      additionalProperties: false
+      type: object
+      required:
+      - token
+      title: PushTokenInput
     QuoteLineOut:
       properties:
         variant_id:

@@ -1,11 +1,11 @@
-import { useAuthStore } from "@kleim/api-client";
+import { NotificationBell, useAuthStore } from "@kleim/api-client";
 import { ORDER_STATUS_TEXT, formatTime, isActiveOrder, type OrderStatus } from "@kleim/types";
 import { Card, IconButton, Tag } from "@kleim/ui";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../cart/api";
 import { useMyOrders } from "../orders/api";
 
-/** Bag icon with item count (M4); notifications bell arrives in M8. */
+/** Notification bell (M8) and bag with item count (M4). */
 export function HomeHeaderActions() {
   const navigate = useNavigate();
   const status = useAuthStore((s) => s.status);
@@ -13,6 +13,7 @@ export function HomeHeaderActions() {
   if (status !== "authenticated") return null;
   return (
     <div className="k-row">
+      <NotificationBell onOpen={() => navigate("/notifications")} />
       <IconButton
         icon="bag"
         label="Your bag"

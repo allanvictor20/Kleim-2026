@@ -1,7 +1,14 @@
-import { AuthGate, RoleApplication, SessionBoundary } from "@kleim/api-client";
+import {
+  AuthGate,
+  NotificationBell,
+  NotificationsScreen,
+  RoleApplication,
+  SessionBoundary,
+} from "@kleim/api-client";
 import { DesktopShell, EmptyState, SkeletonList, type NavItem } from "@kleim/ui";
 import type { ReactNode } from "react";
-import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { useStoreStream } from "./lib/live";
 import { useCurrentStore } from "./lib/api";
 import { OrdersScreen } from "./routes/Orders";
 import { ProductEditScreen } from "./routes/ProductEdit";
@@ -19,13 +26,16 @@ const NAV: NavItem[] = [
 
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { store } = useCurrentStore();
+  useStoreStream(store?.status === "active" ? store.id : undefined);
   return (
     <DesktopShell
       items={NAV}
       path={pathname}
       link={Link}
       subtitle="Seller"
+      topRight={<NotificationBell onOpen={() => navigate("/notifications")} />}
       footer={
         store ? (
           <>
@@ -123,6 +133,7 @@ export function App() {
                 </RequireStore>
               }
             />
+            <Route path="/notifications" element={<NotificationsScreen />} />
             <Route path="*" element={<Soon title="Page not found" />} />
           </Routes>
         </Shell>

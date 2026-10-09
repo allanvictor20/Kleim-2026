@@ -55,10 +55,58 @@ async def expire_rider_offers(ctx: dict[str, Any]) -> int:
     return await with_session(expire_offers)
 
 
-FUNCTIONS: list[Job] = [heartbeat, expire_unanswered_orders, reconcile_payments, expire_rider_offers]
+# ------------------------------------------------------------------ M8 tracking and notifications
+
+
+async def send_notification(ctx: dict[str, Any], notification_id: str) -> str:
+    """SMS and push with exponential backoff; failures never touch the order (NFR-02)."""
+    import uuid
+
+    from arq import Retry
+
+    from app.notifications.service import send
+
+    try:
+        return await with_session(lambda s: send(s, uuid.UUID(notification_id)))
+    except Exception as exc:
+        tries = int(ctx.get("job_try", 1))
+        raise Retry(defer=min(300, 5 * 2**tries)) from exc
+
+
+async def remind_sellers(ctx: dict[str, Any]) -> int:
+    from app.notifications.service import seller_reminders
+
+    return await with_session(seller_reminders)
+
+
+async def prune_rider_locations(ctx: dict[str, Any]) -> int:
+    from app.tracking.service import prune_locations
+
+    return await with_session(prune_locations)
+
+
+async def prune_otp_codes(ctx: dict[str, Any]) -> int:
+    from app.identity.service import prune_otps
+
+    return await with_session(prune_otps)
+
+
+FUNCTIONS: list[Job] = [
+    heartbeat,
+    expire_unanswered_orders,
+    reconcile_payments,
+    expire_rider_offers,
+    send_notification,
+    remind_sellers,
+    prune_rider_locations,
+    prune_otp_codes,
+]
 CRON_JOBS: list[CronJob] = [
     cron(heartbeat, minute=set(range(0, 60, 5)), run_at_startup=False),
     cron(expire_unanswered_orders, second={0, 30}, run_at_startup=True),
     cron(reconcile_payments, second={15}, run_at_startup=False),
     cron(expire_rider_offers, second=set(range(0, 60, 5)), run_at_startup=False),
+    cron(remind_sellers, second={20, 50}, run_at_startup=False),
+    cron(prune_rider_locations, hour={0}, minute={30}, run_at_startup=False),  # 03:30 EAT
+    cron(prune_otp_codes, hour={0}, minute={40}, run_at_startup=False),
 ]
