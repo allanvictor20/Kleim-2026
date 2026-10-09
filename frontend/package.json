@@ -1,17 +1,28 @@
 {
   "name": "kleim-frontend",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
     "build": "pnpm -r build",
-    "lint": "pnpm -r lint",
-    "test": "pnpm -r test",
+    "lint": "eslint . && prettier --check \"**/*.{ts,tsx,css,json}\" --log-level warn",
+    "format": "prettier --write \"**/*.{ts,tsx,css,json}\"",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
     "e2e": "playwright test",
     "mock": "prism mock ../docs/api/openapi.yaml"
   },
   "devDependencies": {
+    "@eslint/js": "^9.12.0",
     "@playwright/test": "^1.47.0",
     "@stoplight/prism-cli": "^5.10.0",
-    "typescript": "^5.6.0"
+    "eslint": "^9.12.0",
+    "eslint-plugin-react-hooks": "^5.0.0",
+    "eslint-plugin-react-refresh": "^0.4.12",
+    "globals": "^15.11.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.8.1"
   }
 }

@@ -1,28 +1,83 @@
 /* Kleim design tokens — UI/UX Style Guide §4. Components must use these variables only. */
 :root {
-  --page: #E9EEF6; --screen: #F6F8FC; --card: #FFFFFF; --ink: #0D1A33; --muted: #536179;
-  --line: #DDE4EF; --chip: #EEF2F8;
-  --btn: #0043D5;          /* Blue 700: primary buttons (white text) */
-  --link: #0060F3;         /* Blue 600: links, selection, focus ring */
-  --sky: #0A81FC;          /* Sky 500: map route, icons */
-  --blue-soft: #E6F0FF;
-  --pink: #FC4B98;         /* Pink 500: hearts, badges, urgency shapes (never text on white) */
-  --pink-text: #B8176A;    /* Pink 700: pink words */
-  --pink-soft: #FFE6F1;
-  --green: #157A4A; --green-soft: #E2F4EA;
-  --amber: #7A4B00; --amber-soft: #FFF1D6;
-  --grad: linear-gradient(120deg, #0043D5 0%, #0A81FC 60%, #8FE6FC 100%);
-  --grad-pink: linear-gradient(120deg, #DA2F8A 0%, #FC4B98 60%, #FBD0E0 100%);
-  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 24px; --radius-pill: 999px;
+  --page: #e9eef6;
+  --screen: #f6f8fc;
+  --card: #ffffff;
+  --ink: #0d1a33;
+  --muted: #536179;
+  --line: #dde4ef;
+  --chip: #eef2f8;
+  --btn: #0043d5; /* Blue 700: primary buttons (white text) */
+  --link: #0060f3; /* Blue 600: links, selection, focus ring */
+  --sky: #0a81fc; /* Sky 500: map route, icons */
+  --blue-soft: #e6f0ff;
+  --pink: #fc4b98; /* Pink 500: hearts, badges, urgency shapes (never text on white) */
+  --pink-text: #b8176a; /* Pink 700: pink words */
+  --pink-soft: #ffe6f1;
+  --green: #157a4a;
+  --green-soft: #e2f4ea;
+  --amber: #7a4b00;
+  --amber-soft: #fff1d6;
+  --dark: #0d1a33;
+  --on-dark: #ffffff;
+  --side: #0a1224;
+  --side-2: #121c33;
+  --side-3: #22304d;
+  --grad: linear-gradient(120deg, #0043d5 0%, #0a81fc 60%, #8fe6fc 100%);
+  --grad-pink: linear-gradient(120deg, #da2f8a 0%, #fc4b98 60%, #fbd0e0 100%);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #070D1A; --screen: #0A1224; --card: #121C33; --ink: #EEF3FB; --muted: #9AA8BF;
-    --line: #22304D; --chip: #1A2540;
-    --btn: #1F5BEA; --link: #6FA8FF; --sky: #4FB3FF; --blue-soft: #15264A;
-    --pink: #FF6AAB; --pink-text: #FF8CC0; --pink-soft: #3D1430;
-    --green: #7FD8A6; --green-soft: #133A28;
-    --amber: #EBC06A; --amber-soft: #3A2E17;
+    --page: #070d1a;
+    --screen: #0a1224;
+    --card: #121c33;
+    --ink: #eef3fb;
+    --muted: #9aa8bf;
+    --line: #22304d;
+    --chip: #1a2540;
+    --btn: #1f5bea;
+    --link: #6fa8ff;
+    --sky: #4fb3ff;
+    --blue-soft: #15264a;
+    --pink: #ff6aab;
+    --pink-text: #ff8cc0;
+    --pink-soft: #3d1430;
+    --green: #7fd8a6;
+    --green-soft: #133a28;
+    --amber: #ebc06a;
+    --amber-soft: #3a2e17;
+    --dark: #eef3fb;
+    --on-dark: #0a1224;
+    --side: #050a16;
+    --side-2: #0f1830;
   }
+}
+:root[data-theme="dark"] {
+  --page: #070d1a;
+  --screen: #0a1224;
+  --card: #121c33;
+  --ink: #eef3fb;
+  --muted: #9aa8bf;
+  --line: #22304d;
+  --chip: #1a2540;
+  --btn: #1f5bea;
+  --link: #6fa8ff;
+  --sky: #4fb3ff;
+  --blue-soft: #15264a;
+  --pink: #ff6aab;
+  --pink-text: #ff8cc0;
+  --pink-soft: #3d1430;
+  --green: #7fd8a6;
+  --green-soft: #133a28;
+  --amber: #ebc06a;
+  --amber-soft: #3a2e17;
+  --dark: #eef3fb;
+  --on-dark: #0a1224;
+  --side: #050a16;
+  --side-2: #0f1830;
 }

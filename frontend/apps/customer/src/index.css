@@ -1,0 +1,3 @@
+@import "@kleim/ui/styles.css";
+@tailwind components;
+@tailwind utilities;

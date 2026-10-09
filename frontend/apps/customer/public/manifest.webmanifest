@@ -28,5 +28,7 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "Fashion from Kampala boutiques, delivered today",
+  "scope": "/"
 }

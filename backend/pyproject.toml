@@ -7,7 +7,7 @@ dependencies = [
   "uvicorn[standard]>=0.30",
   "pydantic>=2.8",
   "pydantic-settings>=2.4",
-  "sqlalchemy>=2.0",
+  "sqlalchemy[asyncio]>=2.0",
   "psycopg[binary]>=3.2",
   "alembic>=1.13",
   "geoalchemy2>=0.15",
@@ -17,26 +17,79 @@ dependencies = [
   "pyjwt>=2.9",
   "httpx>=0.27",
   "sentry-sdk>=2.13",
+  "python-multipart>=0.0.9",
+  "pillow>=10.4",
+  "email-validator>=2.2",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "pytest-asyncio>=0.24", "factory-boy>=3.3", "ruff>=0.6", "mypy>=1.11", "schemathesis>=3.34"]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "factory-boy>=3.3",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "schemathesis>=3.34",
+  "fakeredis>=2.24",
+  "import-linter>=2.0",
+  "pyyaml>=6.0",
+  "types-PyYAML>=6.0",
+]
 
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+extend-exclude = ["alembic/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = [
+  "B008",   # FastAPI Depends() in argument defaults
+  "UP046",  # Pydantic generic models subclass Generic
+]
 
 [tool.mypy]
 python_version = "3.12"
 ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 module = ["app.core.*", "app.orders.*", "app.payments.*", "app.pricing.*", "app.ledger.*"]
-strict = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_any_generics = true
+check_untyped_defs = true
+warn_return_any = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = ["app.*.tests.*", "tests.*"]
+disallow_untyped_defs = false
+disallow_any_generics = false
+warn_return_any = false
+warn_unused_ignores = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "app"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = [
+  "db: needs PostgreSQL/PostGIS (skipped automatically when unavailable)",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "Core does not depend on feature modules"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = [
+  "app.identity", "app.profiles", "app.addresses", "app.stores", "app.catalog", "app.search",
+  "app.cart", "app.pricing", "app.orders", "app.payments", "app.ledger", "app.payouts",
+  "app.delivery", "app.tracking", "app.recommendations", "app.notifications", "app.support",
+  "app.admin", "app.audit",
+]

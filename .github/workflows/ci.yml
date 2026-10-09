@@ -28,6 +28,7 @@ jobs:
       - run: pip install uv && uv pip install --system -r pyproject.toml --extra dev
       - run: ruff check .
       - run: mypy app
+      - run: lint-imports
       - name: Migrations up, down, up
         if: hashFiles('backend/alembic.ini') != ''
         run: alembic upgrade head && alembic downgrade base && alembic upgrade head

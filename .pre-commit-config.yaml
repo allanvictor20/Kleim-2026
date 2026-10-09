@@ -1,0 +1,33 @@
+# Install once: pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^backend/
+      - id: ruff-format
+        files: ^backend/
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: no-dotenv
+        name: never commit .env
+        entry: .env files must not be committed
+        language: fail
+        files: (^|/)\.env$
+      - id: frontend-lint
+        name: frontend lint
+        entry: bash -c "cd frontend && pnpm lint"
+        language: system
+        files: ^frontend/.*\.(ts|tsx|css)$
+        pass_filenames: false

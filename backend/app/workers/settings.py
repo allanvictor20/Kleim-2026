@@ -1,8 +1,29 @@
-"""ARQ worker settings (M0). Add jobs and cron schedules as modules need them:
-M5 expire_unanswered_orders, M6 reconcile_payments, M7 offer timeouts,
-M8 notification delivery, M9 payout batches, M11 reliability and stock reminders."""
+"""ARQ worker settings: background jobs and cron schedules.
+
+Jobs live in ``app.workers.jobs``; each opens its own database session and calls module services.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from arq.connections import RedisSettings
+
+from app import wiring
+from app.core.config import settings
+from app.core.logging import configure_logging
+from app.workers import jobs
+
+
+async def startup(ctx: dict[str, Any]) -> None:
+    configure_logging()
+    wiring.register_handlers()
 
 
 class WorkerSettings:
-    functions: list = []
-    cron_jobs: list = []
+    redis_settings = RedisSettings.from_dsn(settings.redis_url)
+    functions: list[Any] = jobs.FUNCTIONS
+    cron_jobs: list[Any] = jobs.CRON_JOBS
+    on_startup = startup
+    max_tries = 5
+    job_timeout = 120

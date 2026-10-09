@@ -28,5 +28,7 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "Kleim operations console",
+  "scope": "/"
 }

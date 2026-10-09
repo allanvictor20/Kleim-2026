@@ -28,5 +28,8 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "Deliver for Kleim",
+  "scope": "/",
+  "orientation": "portrait"
 }
