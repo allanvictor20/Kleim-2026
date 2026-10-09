@@ -1,7 +1,7 @@
 import { api, call, type components } from "@kleim/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-export type Address = components["schemas"]["Address"] & { is_default?: boolean };
+export type Address = components["schemas"]["AddressOut"];
 export type AddressInput = components["schemas"]["AddressInput"];
 
 export function useAddresses(enabled = true) {

@@ -5,7 +5,7 @@ import { ApiError, api, call, refreshSession, request } from "./client";
 import { useAuthStore } from "./auth-store";
 import type { components } from "./schema";
 
-export type Me = components["schemas"]["Me"];
+export type Me = components["schemas"]["MeOut"];
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({

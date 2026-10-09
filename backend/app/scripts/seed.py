@@ -1,0 +1,488 @@
+"""Development seed data (Database Design §6.3).
+
+    python -m app.scripts.seed            # accounts, 5 stores, 20 products, zones, riders
+    python -m app.scripts.seed --perf 5000  # plus generated products for search performance tests
+
+Safe to run twice: existing phones, stores and products are left alone.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import random
+import sys
+from datetime import timedelta
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app import models_registry  # noqa: F401
+from app.catalog.models import Category, Product, ProductImage, ProductVariant
+from app.core.clock import now
+from app.core.db import sessionmaker
+from app.core.geo import point_wkt
+from app.identity.models import User, UserRole
+from app.profiles.models import CustomerProfile
+
+HOURS = {
+    **{d: {"open": "09:00", "close": "20:00"} for d in ("mon", "tue", "wed", "thu", "fri", "sat")},
+    "sun": {"open": "11:00", "close": "18:00"},
+}
+
+ACCOUNTS: list[tuple[str, list[tuple[str, str]], str]] = [
+    ("+256700000001", [("customer", "approved")], "Amara"),
+    ("+256700000004", [("customer", "approved")], "Brian"),
+    ("+256700000005", [("customer", "approved")], "Cissy"),
+    ("+256700000002", [("customer", "approved"), ("seller", "approved")], "Bella"),
+    ("+256700000011", [("customer", "approved"), ("seller", "approved")], "Wandegeya Threads"),
+    ("+256700000012", [("customer", "approved"), ("seller", "approved")], "Nakasero Couture"),
+    ("+256700000013", [("customer", "approved"), ("seller", "approved")], "Kololo Atelier"),
+    ("+256700000014", [("customer", "approved"), ("seller", "approved")], "Owino Finds"),
+    ("+256700000003", [("customer", "approved"), ("rider", "approved")], "Rider Joseph"),
+    ("+256700000006", [("customer", "approved"), ("rider", "approved")], "Rider Grace"),
+    ("+256700000007", [("support", "approved")], "Support"),
+    ("+256700000008", [("finance", "approved")], "Finance"),
+    ("+256700000009", [("admin", "approved"), ("support", "approved"), ("finance", "approved")], "Admin"),
+]
+
+STORES: list[dict[str, Any]] = [
+    {
+        "owner": "+256700000002",
+        "name": "Bella Boutique",
+        "area": "Kampala Road, CBD",
+        "lat": 0.3136,
+        "lng": 32.5811,
+        "desc": "Occasion dresses and kitenge, tailored in town.",
+    },
+    {
+        "owner": "+256700000011",
+        "name": "Wandegeya Threads",
+        "area": "Wandegeya Market",
+        "lat": 0.3340,
+        "lng": 32.5730,
+        "desc": "Campus looks and streetwear near Makerere.",
+    },
+    {
+        "owner": "+256700000012",
+        "name": "Nakasero Couture",
+        "area": "Nakasero Road",
+        "lat": 0.3266,
+        "lng": 32.5856,
+        "desc": "Formal wear for interviews, weddings and church.",
+    },
+    {
+        "owner": "+256700000013",
+        "name": "Kololo Atelier",
+        "area": "Acacia Avenue, Kololo",
+        "lat": 0.3349,
+        "lng": 32.5990,
+        "desc": "Designer pieces and kwanjula gomesi.",
+    },
+    {
+        "owner": "+256700000014",
+        "name": "Owino Finds",
+        "area": "St. Balikuddembe Market",
+        "lat": 0.3101,
+        "lng": 32.5735,
+        "desc": "Affordable finds and vintage, sorted for you.",
+    },
+]
+
+# (store index, name, category, price, occasions, styles, sizes, colours)
+PRODUCTS: list[tuple[int, str, str, int, list[str], list[str], list[str], list[str]]] = [
+    (
+        0,
+        "Kitenge wrap dress",
+        "women-dresses",
+        145000,
+        ["wedding", "party"],
+        ["african-print", "elegant"],
+        ["S", "M", "L"],
+        ["red", "blue"],
+    ),
+    (
+        0,
+        "Satin slip midi dress",
+        "women-dresses",
+        120000,
+        ["date", "party"],
+        ["elegant", "minimalist"],
+        ["XS", "S", "M"],
+        ["black", "wine"],
+    ),
+    (
+        0,
+        "Pleated chiffon blouse",
+        "women-tops",
+        65000,
+        ["church", "interview"],
+        ["office", "modest"],
+        ["S", "M", "L", "XL"],
+        ["white", "cream"],
+    ),
+    (0, "Ankara clutch bag", "bags", 45000, ["wedding", "kwanjula"], ["african-print"], ["ONE"], ["multi"]),
+    (
+        1,
+        "Oversized graphic tee",
+        "women-tops",
+        35000,
+        ["campus", "casual"],
+        ["streetwear"],
+        ["S", "M", "L", "XL"],
+        ["black", "white"],
+    ),
+    (
+        1,
+        "Straight-leg denim",
+        "women-trousers",
+        70000,
+        ["campus", "casual"],
+        ["casual", "streetwear"],
+        ["S", "M", "L"],
+        ["blue"],
+    ),
+    (
+        1,
+        "Linen camp shirt",
+        "men-shirts",
+        55000,
+        ["date", "casual"],
+        ["casual", "minimalist"],
+        ["M", "L", "XL"],
+        ["beige", "green"],
+    ),
+    (
+        1,
+        "Cargo trousers",
+        "men-trousers",
+        65000,
+        ["campus"],
+        ["streetwear", "sporty"],
+        ["M", "L", "XL"],
+        ["khaki", "black"],
+    ),
+    (
+        2,
+        "Tailored navy suit",
+        "men-suits",
+        380000,
+        ["interview", "wedding"],
+        ["office", "elegant"],
+        ["M", "L", "XL"],
+        ["navy"],
+    ),
+    (
+        2,
+        "Pencil skirt",
+        "women-skirts",
+        60000,
+        ["interview", "church"],
+        ["office"],
+        ["S", "M", "L"],
+        ["black", "grey"],
+    ),
+    (
+        2,
+        "Silk tie set",
+        "accessories",
+        40000,
+        ["interview", "wedding"],
+        ["elegant"],
+        ["ONE"],
+        ["wine", "navy"],
+    ),
+    (
+        2,
+        "Graduation gown dress",
+        "women-dresses",
+        160000,
+        ["graduation"],
+        ["elegant", "modest"],
+        ["S", "M", "L"],
+        ["white", "gold"],
+    ),
+    (
+        3,
+        "Gomesi with sash",
+        "women-traditional",
+        250000,
+        ["kwanjula", "wedding"],
+        ["traditional"],
+        ["M", "L", "XL"],
+        ["gold", "pink"],
+    ),
+    (
+        3,
+        "Embroidered kanzu",
+        "men-traditional",
+        150000,
+        ["kwanjula", "church"],
+        ["traditional", "modest"],
+        ["M", "L", "XL"],
+        ["white", "cream"],
+    ),
+    (
+        3,
+        "Beaded statement necklace",
+        "jewellery",
+        55000,
+        ["kwanjula", "wedding", "party"],
+        ["bold"],
+        ["ONE"],
+        ["gold"],
+    ),
+    (
+        3,
+        "Draped evening gown",
+        "women-dresses",
+        320000,
+        ["wedding", "party"],
+        ["elegant", "bold"],
+        ["S", "M", "L"],
+        ["green", "wine"],
+    ),
+    (4, "Vintage denim jacket", "women-tops", 50000, ["casual", "campus"], ["vintage"], ["M", "L"], ["blue"]),
+    (
+        4,
+        "Floral sundress",
+        "women-dresses",
+        40000,
+        ["date", "casual", "church"],
+        ["boho", "casual"],
+        ["S", "M", "L"],
+        ["yellow", "pink"],
+    ),
+    (
+        4,
+        "Leather loafers",
+        "men-shoes",
+        85000,
+        ["interview", "church"],
+        ["office"],
+        ["41", "42", "43", "44"],
+        ["brown", "black"],
+    ),
+    (
+        4,
+        "Block heel sandals",
+        "women-shoes",
+        60000,
+        ["party", "wedding", "date"],
+        ["elegant"],
+        ["37", "38", "39", "40"],
+        ["beige", "black"],
+    ),
+]
+
+
+async def ensure_user(session: AsyncSession, phone: str, roles: list[tuple[str, str]], name: str) -> User:
+    user = await session.scalar(select(User).where(User.phone == phone))
+    if user is None:
+        user = User(phone=phone, status="active", roles=[UserRole(role=r, status=s) for r, s in roles])
+        session.add(user)
+        await session.flush()
+        session.add(
+            CustomerProfile(
+                user_id=user.id,
+                display_name=name,
+                usual_size="M",
+                preferred_styles=["elegant"],
+                preferred_colours=["blue"],
+            )
+        )
+    return user
+
+
+async def seed_core(session: AsyncSession) -> dict[str, User]:
+    users = {phone: await ensure_user(session, phone, roles, name) for phone, roles, name in ACCOUNTS}
+    await seed_customer_addresses(session, users["+256700000001"])
+    return users
+
+
+async def seed_customer_addresses(session: AsyncSession, user: User) -> None:
+    from app.addresses.models import Address
+
+    existing = await session.scalar(select(Address.id).where(Address.user_id == user.id).limit(1))
+    if existing:
+        return
+    hostel = Address(
+        user_id=user.id,
+        label="Hostel",
+        location=point_wkt(0.3352, 32.5655),
+        area="Kikoni",
+        landmark="Blue gate opposite the chapati stand",
+        contact_phone=user.phone,
+    )
+    work = Address(
+        user_id=user.id,
+        label="Work",
+        location=point_wkt(0.3150, 32.5822),
+        area="Kampala Road",
+        landmark="Third floor, Mabirizi Complex",
+        contact_phone=user.phone,
+    )
+    session.add_all([hostel, work])
+    await session.flush()
+    profile = await session.get(CustomerProfile, user.id)
+    if profile:
+        profile.default_address_id = hostel.id
+
+
+async def seed_catalog(session: AsyncSession, users: dict[str, User]) -> None:
+    from app.stores.models import Store
+
+    stores = []
+    for spec in STORES:
+        owner = users[spec["owner"]]
+        store = await session.scalar(select(Store).where(Store.name == spec["name"]))
+        if store is None:
+            store = Store(
+                owner_user_id=owner.id,
+                name=spec["name"],
+                description=spec["desc"],
+                location=point_wkt(spec["lat"], spec["lng"]),
+                address_text=spec["area"],
+                status="active",
+                opening_hours=HOURS,
+                prep_minutes=20,
+                service_radius_km=10,
+                payout_method="mtn",
+                payout_account=owner.phone,
+                kyc_status="verified",
+            )
+            session.add(store)
+            await session.flush()
+        stores.append(store)
+    cats = {c.slug: c.id for c in (await session.scalars(select(Category))).all()}
+    for i, (si, name, cat, price, occasions, styles, sizes, colours) in enumerate(PRODUCTS, start=1):
+        exists = await session.scalar(
+            select(Product.id).where(Product.name == name, Product.store_id == stores[si].id)
+        )
+        if exists:
+            continue
+        session.add(
+            Product(
+                store_id=stores[si].id,
+                category_id=cats.get(cat),
+                name=name,
+                base_price=price,
+                description=f"{name} from {stores[si].name}. Try it at the door before you pay.",
+                style_tags=styles,
+                occasion_tags=occasions,
+                status="active",
+                stock_confirmed_at=now(),
+                attributes={
+                    "fabric": random.choice(["cotton", "linen", "satin", "polyester blend", "leather"])
+                },
+                images=[
+                    ProductImage(
+                        url=f"https://picsum.photos/seed/kleim-{i}-{n}/600/750",
+                        sort_order=n,
+                        alt_text=f"{name}, photo {n + 1}",
+                    )
+                    for n in range(2)
+                ],
+                variants=[
+                    ProductVariant(
+                        size=s,
+                        colour=c,
+                        stock_quantity=random.choice([0, 1, 2, 3, 5, 8]) if s != "M" else 4,
+                        reserved_quantity=0,
+                        active=True,
+                    )
+                    for s in sizes
+                    for c in colours
+                ],
+            )
+        )
+    await session.flush()
+
+
+async def seed_perf(session: AsyncSession, count: int) -> None:
+    from app.stores.models import Store
+
+    stores = (await session.scalars(select(Store).where(Store.status == "active"))).all()
+    words = [
+        "Classic",
+        "Modern",
+        "Silk",
+        "Linen",
+        "Printed",
+        "Tailored",
+        "Relaxed",
+        "Bold",
+        "Soft",
+        "Vintage",
+    ]
+    items = ["dress", "shirt", "skirt", "blazer", "trousers", "top", "gown", "jacket", "kanzu", "gomesi"]
+    occasions = [
+        "campus",
+        "wedding",
+        "kwanjula",
+        "party",
+        "church",
+        "interview",
+        "date",
+        "graduation",
+        "casual",
+    ]
+    for n in range(count):
+        store = stores[n % len(stores)]
+        session.add(
+            Product(
+                store_id=store.id,
+                name=f"{random.choice(words)} {random.choice(items)} {n}",
+                base_price=random.randrange(20000, 400000, 500),
+                occasion_tags=random.sample(occasions, 2),
+                style_tags=["casual"],
+                status="active",
+                stock_confirmed_at=now() - timedelta(hours=random.randint(0, 96)),
+                images=[
+                    ProductImage(
+                        url=f"https://picsum.photos/seed/perf-{n}/600/750", sort_order=0, alt_text=""
+                    )
+                ],
+                variants=[
+                    ProductVariant(
+                        size=s,
+                        colour="black",
+                        stock_quantity=random.randint(0, 6),
+                        reserved_quantity=0,
+                        active=True,
+                    )
+                    for s in ("S", "M", "L")
+                ],
+            )
+        )
+        if n % 500 == 499:
+            await session.flush()
+
+
+EXTRA_SEEDERS: list[Any] = []  # later modules append (zones, rider profiles)
+
+
+async def main(perf: int) -> None:
+    async with sessionmaker()() as session:
+        users = await seed_core(session)
+        await seed_catalog(session, users)
+        for seeder in EXTRA_SEEDERS:
+            await seeder(session, users)
+        if perf:
+            await seed_perf(session, perf)
+        await session.commit()
+    print(
+        "Seed complete. Sign in with +256700000001 (customer), +256700000002 (seller), "
+        "+256700000003 (rider) or +256700000009 (admin); OTP codes appear in the API logs."
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--perf", type=int, default=0, help="extra generated products")
+    args = parser.parse_args()
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    random.seed(7)
+    asyncio.run(main(args.perf))

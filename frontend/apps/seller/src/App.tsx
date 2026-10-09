@@ -1,7 +1,12 @@
 import { AuthGate, RoleApplication, SessionBoundary } from "@kleim/api-client";
 import { DesktopShell, EmptyState, SkeletonList, type NavItem } from "@kleim/ui";
 import type { ReactNode } from "react";
-import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useCurrentStore } from "./lib/api";
+import { ProductEditScreen } from "./routes/ProductEdit";
+import { ProductsScreen } from "./routes/Products";
+import { StockScreen } from "./routes/Stock";
+import { StoreSettingsScreen } from "./routes/StoreSettings";
 
 const NAV: NavItem[] = [
   { to: "/", label: "Orders", icon: "list", exact: true },
@@ -13,11 +18,39 @@ const NAV: NavItem[] = [
 
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const { store } = useCurrentStore();
   return (
-    <DesktopShell items={NAV} path={pathname} link={Link} subtitle="Seller">
+    <DesktopShell
+      items={NAV}
+      path={pathname}
+      link={Link}
+      subtitle="Seller"
+      footer={
+        store ? (
+          <>
+            <b>{store.name}</b>
+            <div style={{ opacity: 0.75 }}>
+              {store.status === "active" ? "Live on Kleim" : "Waiting for approval"}
+            </div>
+          </>
+        ) : undefined
+      }
+    >
       {children}
     </DesktopShell>
   );
+}
+
+/** Sellers without a store are sent to the setup wizard first. */
+function RequireStore({ children }: { children: ReactNode }) {
+  const { store, isLoading } = useCurrentStore();
+  if (isLoading) return <SkeletonList rows={4} />;
+  if (!store) return <Navigate to="/store" replace />;
+  return <>{children}</>;
+}
+
+function Soon({ title }: { title: string }) {
+  return <EmptyState title={title} text="This part of the seller app arrives with its module." />;
 }
 
 export function App() {
@@ -34,13 +67,62 @@ export function App() {
             role="seller"
             title="Open your Kleim store"
             text="Reach customers across Kampala with same-day delivery. Apply, set up your store, and our team will verify it."
-            pendingText="We’re reviewing your seller application. You can set up your store once it’s approved."
+            pendingText="We’re reviewing your seller application."
           />
         )}
       >
         <Shell>
           <Routes>
-            <Route path="*" element={<EmptyState title="Seller" text="Screens arrive module by module." />} />
+            <Route path="/store" element={<StoreSettingsScreen />} />
+            <Route
+              path="/"
+              element={
+                <RequireStore>
+                  <Soon title="Orders" />
+                </RequireStore>
+              }
+            />
+            <Route
+              path="/products"
+              element={
+                <RequireStore>
+                  <ProductsScreen />
+                </RequireStore>
+              }
+            />
+            <Route
+              path="/products/new"
+              element={
+                <RequireStore>
+                  <ProductEditScreen />
+                </RequireStore>
+              }
+            />
+            <Route
+              path="/products/:id"
+              element={
+                <RequireStore>
+                  <ProductEditScreen />
+                </RequireStore>
+              }
+            />
+            <Route
+              path="/stock"
+              element={
+                <RequireStore>
+                  <StockScreen />
+                </RequireStore>
+              }
+            />
+            <Route
+              path="/payouts"
+              element={
+                <RequireStore>
+                  <Soon title="Payouts" />
+                </RequireStore>
+              }
+            />
+            <Route path="*" element={<Soon title="Page not found" />} />
           </Routes>
         </Shell>
       </AuthGate>

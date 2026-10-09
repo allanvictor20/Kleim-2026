@@ -21,6 +21,7 @@ from app.core.errors import install_error_handlers
 from app.core.idempotency import IdempotencyMiddleware
 from app.core.logging import configure_logging
 from app.core.middleware import RequestIdMiddleware
+from app.core.openapi import build_openapi
 from app.core.redis import get_redis
 
 log = logging.getLogger("kleim")
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
         docs_url="/docs",
         description="Kleim fashion delivery and discovery platform. Money is integer UGX; times are UTC.",
         lifespan=lifespan,
+        generate_unique_id_function=lambda route: route.name,
     )
     install_error_handlers(app)
     app.add_middleware(IdempotencyMiddleware)
@@ -87,6 +89,7 @@ def create_app() -> FastAPI:
         upload_root.mkdir(parents=True, exist_ok=True)
         app.mount("/uploads", StaticFiles(directory=upload_root), name="uploads")
 
+    app.openapi = lambda: build_openapi(app)  # type: ignore[method-assign]
     wiring.register_handlers()
     return app
 
