@@ -69,7 +69,9 @@ async def _category_ids(session: AsyncSession, category: str | None) -> list[uui
 
 
 def _candidates(
-    rows: list[Row], stock: dict[uuid.UUID, list[tuple[str, str, int, int | None]]]
+    rows: list[Row],
+    stock: dict[uuid.UUID, list[tuple[str, str, int, int | None]]],
+    popularity: dict[uuid.UUID, float] | None = None,
 ) -> list[Candidate]:
     return [
         Candidate(
@@ -86,9 +88,19 @@ def _candidates(
             stock_confirmed_at=r.stock_confirmed_at,
             reliability=r.reliability,
             text_score=r.text_score,
+            popularity=(popularity or {}).get(r.product_id, 0.0),
         )
         for r in rows
     ]
+
+
+async def _popularity(product_ids: list[uuid.UUID]) -> dict[uuid.UUID, float]:
+    """Hourly time-decayed popularity from the M11 job (Redis); empty before it has run."""
+    try:
+        from app.recommendations.popularity import scores
+    except ImportError:
+        return {}
+    return await scores(product_ids)
 
 
 async def rank_context(
@@ -105,6 +117,8 @@ async def rank_context(
         budget_max=params.max_price or prefs.get("budget_max"),
         has_origin=has_origin,
         personalised=user is not None,
+        freshness_hours=int(await get_config(session, "stock.freshness_hours")),
+        at=now(),
     )
 
 
@@ -132,7 +146,7 @@ async def _summaries(
                 if show_distance and row.distance_m is not None
                 else None,
                 in_stock=any(a > 0 for _s, _c, a, _o in stock.get(row.product_id, [])),
-                arrives=arrivals.get(row.store_id),
+                arrives=arrivals.get(row.product_id, arrivals.get(row.store_id)),
                 reasons=r.reasons[:3],
             )
         )
@@ -183,15 +197,18 @@ async def browse(
     arrivals = await _arrivals(session, {r.store_id for r in rows}, origin, rows)
 
     if params.deliver_today:  # GEO-02: only items whose store can deliver today
-        rows = [r for r in rows if (arrivals.get(r.store_id) or "").startswith("today")]
+        rows = [r for r in rows if (arrivals.get(r.product_id) or "").startswith("today")]
         total = len(rows)
 
     weights = await get_config(session, "ranking.weights")
+    popularity = await _popularity([r.product_id for r in rows])
     if params.sort == "best_match":
-        ranked = rank(_candidates(rows, stock), ctx, weights)
+        ranked = rank(_candidates(rows, stock, popularity), ctx, weights)
         page = ranked[offset : offset + PAGE_SIZE + 1]
     else:
-        reasoned = {r.candidate.product_id: r for r in rank(_candidates(rows, stock), ctx, weights)}
+        reasoned = {
+            r.candidate.product_id: r for r in rank(_candidates(rows, stock, popularity), ctx, weights)
+        }
         page_rows = rows[offset : offset + PAGE_SIZE + 1] if params.deliver_today else rows
         page = [reasoned[r.product_id] for r in page_rows]
     has_more = len(page) > PAGE_SIZE
@@ -268,7 +285,11 @@ async def detail(
     )
     stock = {product.id: [(v.size, v.colour, v.available, v.price_override) for v in variants]}
     ctx = await rank_context(session, user, BrowseParams(), origin is not None)
-    ranked = rank(_candidates([row], stock), ctx, await get_config(session, "ranking.weights"))
+    ranked = rank(
+        _candidates([row], stock, await _popularity([product.id])),
+        ctx,
+        await get_config(session, "ranking.weights"),
+    )
     arrivals = await _arrivals(session, {store.id}, origin, [row])
     arrives_by: datetime | None = None
     try:
@@ -287,7 +308,7 @@ async def detail(
         store=StoreRef(id=store.id, name=store.name),
         distance_km=round(distance / 1000, 1) if distance is not None else None,
         in_stock=catalog.in_stock(product),
-        arrives=arrivals.get(store.id),
+        arrives=arrivals.get(product.id, arrivals.get(store.id)),
         reasons=ranked[0].reasons if ranked else [],
         description=product.description,
         images=[
@@ -417,6 +438,7 @@ async def log_event(
             target_type=target_type,
             target_id=target_id,
             meta=meta,
+            position=(meta or {}).get("position") if isinstance((meta or {}).get("position"), int) else None,
             created_at=now(),
         )
     )

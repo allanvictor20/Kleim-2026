@@ -40,6 +40,8 @@ class RankContext:
     budget_max: int | None = None
     has_origin: bool = False
     personalised: bool = False
+    freshness_hours: int = 48
+    at: datetime | None = None
 
 
 @dataclass

@@ -63,6 +63,9 @@ export function ProfileScreen() {
         <Button full loading={save.isPending} onClick={() => save.mutate()}>
           Save profile
         </Button>
+        <Link className="k-btn k-text" to="/quiz">
+          Update your style, colours and budget
+        </Link>
       </Section>
       <Section
         title="Addresses"

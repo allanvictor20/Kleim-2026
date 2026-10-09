@@ -15,6 +15,7 @@ from app.payments.router import router as payments_router
 from app.payouts.router import router as payouts_router
 from app.pricing.router import router as pricing_router
 from app.profiles.router import router as profiles_router
+from app.recommendations.router import router as recommendations_router
 from app.search.router import router as search_router
 from app.stores.router import router as stores_router
 from app.support.router import router as support_router
@@ -39,5 +40,6 @@ for router in (
     payouts_router,
     support_router,
     admin_router,
+    recommendations_router,
 ):
     api_router.include_router(router)

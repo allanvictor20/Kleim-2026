@@ -18,6 +18,7 @@ import {
 } from "@kleim/ui";
 import { useState } from "react";
 import { OrderCardExtras } from "../features/orders/extras";
+import { StockConfirmPanel } from "../features/reliability/Reliability";
 import { useAnalytics, useOrderAction, useSellerOrders, type Order } from "../features/orders/api";
 
 /** "Needs your action" first with countdown, Accept (green) and Out of stock (outline) (Style Guide §6.2). */
@@ -35,6 +36,7 @@ export function OrdersScreen() {
         title="Orders"
         subtitle="Accept new orders within the countdown so customers get them today."
       />
+      <StockConfirmPanel />
       <ChipRow label="Period">
         {(["day", "week", "month"] as const).map((p) => (
           <Chip key={p} selected={period === p} onClick={() => setPeriod(p)}>

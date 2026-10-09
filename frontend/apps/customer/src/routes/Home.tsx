@@ -6,16 +6,18 @@ import { AddressSelector } from "../features/addresses/AddressSelector";
 import { useNearbyStores, useProductSearch } from "../features/catalog/api";
 import { ProductGrid } from "../features/catalog/ProductGrid";
 import { HomeExtras, HomeHeaderActions } from "../features/home/extras";
+import { QuizPrompt } from "../features/recommendations/QuizPrompt";
+import { useRecommendations } from "../features/recommendations/api";
 
 /** Home: address, search, occasion chips, arrives-today rail, picks and nearby stores (SDD §20). */
 export function HomeScreen() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const today = useProductSearch({ deliver_today: true, sort: "best_match" });
-  const picks = useProductSearch({ sort: "best_match" });
+  const picks = useRecommendations();
   const stores = useNearbyStores();
   const todayItems = today.data?.pages.flatMap((p) => p.items) ?? [];
-  const pickItems = picks.data?.pages.flatMap((p) => p.items) ?? [];
+  const pickItems = picks.data?.items ?? [];
 
   return (
     <>
@@ -33,6 +35,7 @@ export function HomeScreen() {
         ))}
       </ChipRow>
       <HomeExtras />
+      <QuizPrompt />
       <Section
         title="Arrives today"
         action={
@@ -56,14 +59,7 @@ export function HomeScreen() {
             text="Boutiques are joining Kleim every week. Check back soon."
           />
         ) : (
-          <ProductGrid
-            items={pickItems}
-            loading={picks.isLoading}
-            context="home_picks"
-            hasMore={picks.hasNextPage}
-            loadingMore={picks.isFetchingNextPage}
-            onMore={() => void picks.fetchNextPage()}
-          />
+          <ProductGrid items={pickItems} loading={picks.isLoading} context="home_picks" />
         )}
       </Section>
       <Section title="Boutiques near you">

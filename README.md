@@ -120,7 +120,24 @@ Never commit a real `.env`. CI fails if one is found.
 
 ## Project status
 
-Current milestone: **[A / B / C]** — see the Implementation Plan for module status.
+Current milestone: **B (MVP complete) in code**, pending end-to-end demonstration on staging. Modules M0–M11 are implemented on branch `build/m0-m11`, one commit per module:
+
+| Module | Backend | Frontend |
+| --- | --- | --- |
+| M0 Foundation | core platform, errors, idempotency, events, config store, audit | shared UI kit, API client, four app shells |
+| M1 Identity, profiles, addresses | OTP sign-in, JWT + rotating refresh, roles | sign-in, profile, address picker |
+| M2 Stores and catalogue | stores, products, variants, uploads, CSV import | seller store wizard, products, stock |
+| M3 Browse and search | search, filters, sorts, favourites, events | home, results, product, store, saved |
+| M4 Cart and pricing | single-store cart, quote, fees, coupons | bag and checkout |
+| M5 Orders | order state machine, seller window, expiry job | orders, seller queue |
+| M6 Payments | mobile money (simulated provider), COD, reconciliation | payment prompts, dev payments page |
+| M7 Delivery | dispatch, offers, handover codes, returns | rider PWA |
+| M8 Tracking and notifications | SSE, rider WebSocket, SMS/push/in-app | live tracking, notification centre |
+| M9 Ledger and payouts | double-entry ledger, payouts, rider cash | seller payouts, rider earnings, finance pages |
+| M10 Admin, ops, support | approvals, moderation, exceptions, config, tickets, reviews, audit | admin console, report a problem, reviews |
+| M11 Fashion intelligence | weighted ranking with reasons, deliver-today engine, reliability, popularity, style quiz | picked for you, arrives-today badges, style quiz, confirm-stock and reliability cards |
+
+Tests that need PostgreSQL/Redis are marked `db` and skip automatically without them; CI runs them with PostGIS and Redis services. Implementation clarifications to the design documents are recorded in [ADR-014](docs/adr/014-implementation-clarifications.md).
 
 ## Team
 

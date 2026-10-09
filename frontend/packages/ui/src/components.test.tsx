@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Button, Chip, IconButton } from "./components/basic";
-import { SizeSelector, StatusTimeline } from "./components/commerce";
+import { SizeSelector, StatusTimeline, arrivalText } from "./components/commerce";
 import { EmptyState } from "./components/feedback";
 import { CodeInput, Stepper, Toggle } from "./components/forms";
 import { normalisePhone } from "./components/auth";
@@ -109,5 +109,13 @@ describe("normalisePhone", () => {
     expect(normalisePhone("0772 123456")).toBe("+256772123456");
     expect(normalisePhone("+256 772 123 456")).toBe("+256772123456");
     expect(normalisePhone("12345")).toBeNull();
+  });
+});
+
+describe("arrivalText", () => {
+  it("words the deliver-today labels", () => {
+    expect(arrivalText("today 5:40 pm")).toBe("Arrives today by 5:40 pm");
+    expect(arrivalText("later today 9:50 am")).toBe("Arrives later today");
+    expect(arrivalText("tomorrow")).toBe("Arrives tomorrow");
   });
 });

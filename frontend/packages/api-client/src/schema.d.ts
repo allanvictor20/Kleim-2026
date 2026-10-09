@@ -1806,6 +1806,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Personalised feed with reasons (“Picked for you”) */
+        get: operations["recommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recommendations/occasion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Outfits for an occasion, budget and size */
+        post: operations["occasion_recommendations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/style-quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save the optional style quiz */
+        post: operations["style_quiz"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seller/reliability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reliability score and stock freshness per store (SEL-09, SEL-10) */
+        get: operations["seller_reliability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2556,6 +2624,22 @@ export interface components {
             /** Mute Push */
             mute_push: boolean;
         };
+        /** OccasionRequest */
+        OccasionRequest: {
+            /** Occasion */
+            occasion: string;
+            /** Budget Max */
+            budget_max?: number | null;
+            /** Size */
+            size?: string | null;
+            /**
+             * Deliver Today
+             * @default false
+             */
+            deliver_today?: boolean;
+            /** Address Id */
+            address_id?: string | null;
+        };
         /** OnlineRider */
         OnlineRider: {
             /**
@@ -3094,6 +3178,13 @@ export interface components {
             /** Coupon Code */
             coupon_code?: string | null;
         };
+        /** Recommendations */
+        Recommendations: {
+            /** Items */
+            items: components["schemas"]["ProductSummary"][];
+            /** Personalised */
+            personalised: boolean;
+        };
         /** RefreshRequest */
         RefreshRequest: {
             /** Refresh Token */
@@ -3494,6 +3585,36 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** SellerReliability */
+        SellerReliability: {
+            /**
+             * Store Id
+             * Format: uuid
+             */
+            store_id: string;
+            /** Store Name */
+            store_name: string;
+            /** Score */
+            score: number;
+            /** Orders */
+            orders: number;
+            /** Acceptance Rate */
+            acceptance_rate: number | null;
+            /** Median Response Minutes */
+            median_response_minutes: number | null;
+            /** Stock Rejections */
+            stock_rejections: number;
+            /** Expired */
+            expired: number;
+            /** Active Products */
+            active_products: number;
+            /** Stale Products */
+            stale_products: number;
+            /** Confirmed Today */
+            confirmed_today: boolean;
+            /** Last Confirmed At */
+            last_confirmed_at: string | null;
+        };
         /** SellerStoreOut */
         SellerStoreOut: {
             /**
@@ -3695,6 +3816,22 @@ export interface components {
             average: number | null;
             /** Items */
             items: components["schemas"]["ReviewOut"][];
+        };
+        /**
+         * StyleQuiz
+         * @description About 30 seconds (SDD §16.3): looks you like, usual size, budget, occasions.
+         */
+        StyleQuiz: {
+            /** Styles */
+            styles?: string[];
+            /** Colours */
+            colours?: string[];
+            /** Usual Size */
+            usual_size?: string | null;
+            /** Budget Max */
+            budget_max?: number | null;
+            /** Occasions */
+            occasions?: string[];
         };
         /** Tag */
         Tag: {
@@ -8681,6 +8818,164 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    recommendations: {
+        parameters: {
+            query?: {
+                occasion?: string | null;
+                size?: string | null;
+                budget_max?: number | null;
+                deliver_today?: boolean;
+                address_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recommendations"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    occasion_recommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OccasionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recommendations"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    style_quiz: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleQuiz"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    seller_reliability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerReliability"][];
                 };
             };
             /** @description Error (SDD §15.1 shape) */

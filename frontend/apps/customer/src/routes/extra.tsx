@@ -1,5 +1,6 @@
 import { NotificationsScreen } from "@kleim/api-client";
 import { Route, useNavigate } from "react-router-dom";
+import { StyleQuizScreen } from "../features/recommendations/StyleQuiz";
 import { ReportProblemScreen } from "../features/support/ReportProblem";
 import { page } from "../lib/shell";
 import { BagScreen } from "./Bag";
@@ -22,6 +23,7 @@ export function extraRoutes() {
       path="/orders/:id/help"
       element={page(<ReportProblemScreen />, { nav: false, auth: true })}
     />,
+    <Route key="quiz" path="/quiz" element={page(<StyleQuizScreen />, { nav: false, auth: true })} />,
     <Route key="notifications" path="/notifications" element={page(<Notifications />, { auth: true })} />,
   ];
 }

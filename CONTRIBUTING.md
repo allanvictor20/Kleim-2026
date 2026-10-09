@@ -12,9 +12,10 @@ How the team works on this repository. Read this once before your first pull req
 
 Before writing endpoint code:
 
-1. Add or change the paths and schemas in `docs/api/openapi.yaml`.
-2. Open a pull request titled `contract: m<id> <feature>`; one backend and one frontend developer review it.
-3. After merging, regenerate the TypeScript client. Frontend work can start against the mock server (`pnpm mock`).
+1. Write the request/response schemas (`schemas.py`) and the router signatures (`router.py`) with `response_model`, `tags` and `summary`; bodies can raise `NotImplementedError` at this stage.
+2. Regenerate the contract from the code: `cd backend && python -m app.scripts.export_openapi` updates `docs/api/openapi.yaml` (ADR-014). `tests/test_contract.py` fails when the file and the app drift apart, so never edit the YAML by hand.
+3. Open a pull request titled `contract: m<id> <feature>`; one backend and one frontend developer review the YAML diff.
+4. After merging, regenerate the TypeScript client: `cd frontend && pnpm --filter @kleim/api-client generate`.
 
 ## 3. Branches and commits
 

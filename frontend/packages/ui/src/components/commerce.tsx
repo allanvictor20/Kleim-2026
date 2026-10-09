@@ -17,6 +17,13 @@ export interface ProductCardData {
 }
 
 /** Image, name, store, price, arrives badge and up to 3 reasons (Style Guide §5). */
+/** "today 5:40 pm" → "Arrives today by 5:40 pm"; "later today 9:50 am" → "Arrives later today". */
+export function arrivalText(arrives: string): string {
+  if (arrives.startsWith("today ")) return `Arrives today by ${arrives.slice(6)}`;
+  if (arrives.startsWith("later today")) return "Arrives later today";
+  return `Arrives ${arrives}`;
+}
+
 export function ProductCard({
   product,
   href,
@@ -55,9 +62,7 @@ export function ProductCard({
             </span>
           ) : product.arrives ? (
             <span className="k-when">
-              <Tag tone={arrivesToday ? "green" : "neutral"}>
-                {arrivesToday ? `Arrives ${product.arrives}` : `Arrives ${product.arrives}`}
-              </Tag>
+              <Tag tone={arrivesToday ? "green" : "neutral"}>{arrivalText(product.arrives)}</Tag>
             </span>
           ) : null}
         </div>

@@ -113,6 +113,33 @@ async def ledger_balance_check(ctx: dict[str, Any]) -> int:
     return len(bad)
 
 
+# ------------------------------------------------------------------ M11 fashion intelligence
+
+
+async def stock_confirmation_reminders(ctx: dict[str, Any]) -> int:
+    from app.recommendations.service import send_stock_reminders
+
+    return await with_session(send_stock_reminders)
+
+
+async def reliability_scores(ctx: dict[str, Any]) -> int:
+    from app.recommendations.service import refresh_reliability
+
+    return len(await with_session(refresh_reliability))
+
+
+async def popularity_scores(ctx: dict[str, Any]) -> int:
+    from app.recommendations.service import refresh_popularity
+
+    return await with_session(refresh_popularity)
+
+
+async def missed_promises(ctx: dict[str, Any]) -> int:
+    from app.recommendations.service import notify_missed_promises
+
+    return await with_session(notify_missed_promises)
+
+
 FUNCTIONS: list[Job] = [
     heartbeat,
     expire_unanswered_orders,
@@ -124,6 +151,10 @@ FUNCTIONS: list[Job] = [
     prune_otp_codes,
     weekly_payout_batch,
     ledger_balance_check,
+    stock_confirmation_reminders,
+    reliability_scores,
+    popularity_scores,
+    missed_promises,
 ]
 CRON_JOBS: list[CronJob] = [
     cron(heartbeat, minute=set(range(0, 60, 5)), run_at_startup=False),
@@ -135,4 +166,8 @@ CRON_JOBS: list[CronJob] = [
     cron(prune_otp_codes, hour={0}, minute={40}, run_at_startup=False),
     cron(weekly_payout_batch, weekday={0}, hour={3}, minute={0}, run_at_startup=False),  # Monday 06:00 EAT
     cron(ledger_balance_check, hour={23}, minute={0}, run_at_startup=False),  # 02:00 EAT
+    cron(stock_confirmation_reminders, hour={6}, minute={0}, run_at_startup=False),  # 09:00 EAT daily
+    cron(reliability_scores, hour={0}, minute={10}, run_at_startup=False),  # 03:10 EAT nightly
+    cron(popularity_scores, minute={5}, run_at_startup=True),  # hourly
+    cron(missed_promises, minute=set(range(0, 60, 5)), run_at_startup=False),
 ]

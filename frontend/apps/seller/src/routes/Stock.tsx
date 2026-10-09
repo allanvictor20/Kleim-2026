@@ -1,6 +1,7 @@
 import { ApiError } from "@kleim/api-client";
 import { Card, EmptyState, ErrorState, PageHeader, SkeletonList, Stepper, Tag, useToast } from "@kleim/ui";
 import { useEffect, useRef, useState } from "react";
+import { ReliabilityCard, StockConfirmPanel } from "../features/reliability/Reliability";
 import { useProducts, useSetStock } from "../lib/api";
 
 /** Variant stock with +/− steppers; 0 in Pink 700, 1–2 in amber (Style Guide §6.2). */
@@ -12,6 +13,7 @@ export function StockScreen() {
   return (
     <>
       <PageHeader title="Stock" subtitle="Changes save automatically. Reserved items are in open orders." />
+      <StockConfirmPanel />
       {items.length === 0 ? (
         <EmptyState title="No live products" text="Publish a product to manage its stock here." />
       ) : (
@@ -39,6 +41,7 @@ export function StockScreen() {
           ))}
         </div>
       )}
+      <ReliabilityCard />
     </>
   );
 }

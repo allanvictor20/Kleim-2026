@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, String, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Integer, String, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,6 +31,7 @@ class InteractionEvent(Base):
     __table_args__ = (
         Index("ix_interaction_events_created_at", "created_at", postgresql_using="brin"),
         Index("ix_interaction_events_target", "target_type", "target_id"),
+        Index("ix_interaction_events_event_type_created_at", "event_type", "created_at"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
@@ -42,6 +43,7 @@ class InteractionEvent(Base):
     target_type: Mapped[str | None] = mapped_column(String)
     target_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     meta: Mapped[dict[str, Any] | None] = mapped_column("metadata", JSONB)
+    position: Mapped[int | None] = mapped_column(Integer)  # rank shown to the user (learning-to-rank, M11)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

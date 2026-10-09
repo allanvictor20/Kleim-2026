@@ -3758,6 +3758,154 @@ paths:
         4XX:
           description: Error (SDD §15.1 shape)
           content: *id001
+  /recommendations:
+    get:
+      tags:
+      - Recommendations
+      summary: Personalised feed with reasons (“Picked for you”)
+      operationId: recommendations
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: occasion
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Occasion
+      - name: size
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 8
+          - type: 'null'
+          title: Size
+      - name: budget_max
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            exclusiveMinimum: 0
+          - type: 'null'
+          title: Budget Max
+      - name: deliver_today
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Deliver Today
+      - name: address_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Address Id
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 40
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendations'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /recommendations/occasion:
+    post:
+      tags:
+      - Recommendations
+      summary: Outfits for an occasion, budget and size
+      operationId: occasion_recommendations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccasionRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendations'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /me/style-quiz:
+    post:
+      tags:
+      - Me
+      summary: Save the optional style quiz
+      operationId: style_quiz
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StyleQuiz'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /seller/reliability:
+    get:
+      tags:
+      - Seller catalogue
+      summary: Reliability score and stock freshness per store (SEL-09, SEL-10)
+      operationId: seller_reliability
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/SellerReliability'
+                type: array
+                title: Response Seller Reliability
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
 components:
   schemas:
     AccountTotal:
@@ -5136,6 +5284,40 @@ components:
       required:
       - mute_push
       title: NotificationSettings
+    OccasionRequest:
+      properties:
+        occasion:
+          type: string
+          maxLength: 40
+          minLength: 2
+          title: Occasion
+        budget_max:
+          anyOf:
+          - type: integer
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Budget Max
+        size:
+          anyOf:
+          - type: string
+            maxLength: 8
+          - type: 'null'
+          title: Size
+        deliver_today:
+          type: boolean
+          title: Deliver Today
+          default: false
+        address_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Address Id
+      additionalProperties: false
+      type: object
+      required:
+      - occasion
+      title: OccasionRequest
     OnlineRider:
       properties:
         user_id:
@@ -6174,6 +6356,21 @@ components:
       required:
       - address_id
       title: QuoteRequest
+    Recommendations:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+          type: array
+          title: Items
+        personalised:
+          type: boolean
+          title: Personalised
+      type: object
+      required:
+      - items
+      - personalised
+      title: Recommendations
     RefreshRequest:
       properties:
         refresh_token:
@@ -6901,6 +7098,67 @@ components:
       required:
       - items
       title: SellerProductPage
+    SellerReliability:
+      properties:
+        store_id:
+          type: string
+          format: uuid
+          title: Store Id
+        store_name:
+          type: string
+          title: Store Name
+        score:
+          type: integer
+          title: Score
+        orders:
+          type: integer
+          title: Orders
+        acceptance_rate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Acceptance Rate
+        median_response_minutes:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Median Response Minutes
+        stock_rejections:
+          type: integer
+          title: Stock Rejections
+        expired:
+          type: integer
+          title: Expired
+        active_products:
+          type: integer
+          title: Active Products
+        stale_products:
+          type: integer
+          title: Stale Products
+        confirmed_today:
+          type: boolean
+          title: Confirmed Today
+        last_confirmed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Confirmed At
+      type: object
+      required:
+      - store_id
+      - store_name
+      - score
+      - orders
+      - acceptance_rate
+      - median_response_minutes
+      - stock_rejections
+      - expired
+      - active_products
+      - stale_products
+      - confirmed_today
+      - last_confirmed_at
+      title: SellerReliability
     SellerStoreOut:
       properties:
         id:
@@ -7329,6 +7587,43 @@ components:
       - average
       - items
       title: StoreReviews
+    StyleQuiz:
+      properties:
+        styles:
+          items:
+            type: string
+          type: array
+          maxItems: 8
+          title: Styles
+        colours:
+          items:
+            type: string
+          type: array
+          maxItems: 8
+          title: Colours
+        usual_size:
+          anyOf:
+          - type: string
+            maxLength: 8
+          - type: 'null'
+          title: Usual Size
+        budget_max:
+          anyOf:
+          - type: integer
+            maximum: 10000000.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Budget Max
+        occasions:
+          items:
+            type: string
+          type: array
+          maxItems: 9
+          title: Occasions
+      additionalProperties: false
+      type: object
+      title: StyleQuiz
+      description: 'About 30 seconds (SDD §16.3): looks you like, usual size, budget, occasions.'
     Tag:
       properties:
         key:
