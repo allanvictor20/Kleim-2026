@@ -1681,6 +1681,166 @@ paths:
         4XX:
           description: Error (SDD §15.1 shape)
           content: *id001
+  /orders/{order_id}/pay:
+    post:
+      tags:
+      - Payments
+      summary: Start or retry the mobile-money prompt, or switch to cash on delivery
+      operationId: pay
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /orders/{order_id}/payment:
+    get:
+      tags:
+      - Payments
+      summary: Payment status
+      operationId: payment_status
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/PaymentInfo'
+                - type: 'null'
+                title: Response Payment Status
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /payments/webhooks/{provider}:
+    post:
+      tags:
+      - Payments
+      summary: Provider callback (signed; processed idempotently)
+      operationId: webhook
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Provider
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: boolean
+                title: Response Webhook
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /dev/payments:
+    get:
+      tags:
+      - Payments
+      - Developer
+      summary: Pending payments (non-production; Dev Payments page)
+      operationId: dev_pending
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/PendingPayment'
+                type: array
+                title: Response Dev Pending
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /dev/payments/{payment_id}/simulate:
+    post:
+      tags:
+      - Payments
+      - Developer
+      summary: Force success, failure or timeout (simulated provider, non-production)
+      operationId: simulate
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: payment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Payment Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimulateRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingPayment'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
 components:
   schemas:
     AddressInput:
@@ -2545,6 +2705,20 @@ components:
       - phone
       - code
       title: OtpVerify
+    PayRequest:
+      properties:
+        method:
+          type: string
+          enum:
+          - mtn
+          - airtel
+          - cod
+          title: Method
+      additionalProperties: false
+      type: object
+      required:
+      - method
+      title: PayRequest
     PaymentInfo:
       properties:
         id:
@@ -2583,6 +2757,55 @@ components:
       - max_prompts
       - expires_at
       title: PaymentInfo
+    PendingPayment:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        order_id:
+          type: string
+          format: uuid
+          title: Order Id
+        method:
+          type: string
+          title: Method
+        amount:
+          type: integer
+          title: Amount
+        attempt:
+          type: integer
+          title: Attempt
+        status:
+          type: string
+          title: Status
+        provider_reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider Reference
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Expires At
+      type: object
+      required:
+      - id
+      - order_id
+      - method
+      - amount
+      - attempt
+      - status
+      - provider_reference
+      - created_at
+      - expires_at
+      title: PendingPayment
     PlaceOrderRequest:
       properties:
         address_id:
@@ -3443,6 +3666,20 @@ components:
       - service_radius_km
       - kyc_status
       title: SellerStoreOut
+    SimulateRequest:
+      properties:
+        outcome:
+          type: string
+          enum:
+          - success
+          - failure
+          - timeout
+          title: Outcome
+      additionalProperties: false
+      type: object
+      required:
+      - outcome
+      title: SimulateRequest
     StatusEvent:
       properties:
         from_status:

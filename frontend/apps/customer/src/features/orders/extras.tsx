@@ -1,8 +1,9 @@
 import type { Order } from "./api";
+import { PaymentPanel } from "./PaymentPanel";
 
-/** Payment sheet (M6) sits at the top of the order screen. */
-export function OrderTopExtras(_: { order: Order }) {
-  return null;
+/** Payment panel (M6) sits at the top of the order screen. */
+export function OrderTopExtras({ order }: { order: Order }) {
+  return <PaymentPanel order={order} />;
 }
 
 /** Map, rider and drop-off code (M7, M8). */

@@ -1,17 +1,21 @@
-import { AuthGate, SessionBoundary } from "@kleim/api-client";
+import { AuthGate, SessionBoundary, hasRole, useMe } from "@kleim/api-client";
 import { ComponentPreview, DesktopShell, EmptyState, SkeletonList, type NavItem } from "@kleim/ui";
 import type { ReactNode } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
-
-const NAV: NavItem[] = [
-  { to: "/", label: "Overview", icon: "grid", exact: true },
-  { to: "/ui", label: "Components", icon: "sparkle" },
-];
+import { adminRoutes, adminNav } from "./routes/registry";
 
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const me = useMe();
+  const items: NavItem[] = adminNav().filter((n) => !n.roles || n.roles.some((r) => hasRole(me.data, r)));
   return (
-    <DesktopShell items={NAV} path={pathname} link={Link} subtitle="Operations">
+    <DesktopShell
+      items={items}
+      path={pathname}
+      link={Link}
+      subtitle="Operations"
+      footer={me.data ? <span>{me.data.phone}</span> : undefined}
+    >
       {children}
     </DesktopShell>
   );
@@ -27,10 +31,11 @@ export function App() {
       >
         <Shell>
           <Routes>
+            {adminRoutes()}
             <Route path="/ui" element={<ComponentPreview />} />
             <Route
               path="*"
-              element={<EmptyState title="Operations" text="Screens arrive module by module." />}
+              element={<EmptyState title="Page not found" text="Choose a page from the menu." />}
             />
           </Routes>
         </Shell>

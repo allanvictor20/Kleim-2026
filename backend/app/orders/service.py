@@ -34,6 +34,8 @@ from app.search.service import record_event
 from app.stores import hours
 from app.stores import service as stores
 
+__all__ = ["Order", "PlaceOrderInput"]  # Order is part of this module's public interface
+
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I (Database Design §2.2)
 REJECT_REASONS = {"out_of_stock", "store_closing", "other"}
 
