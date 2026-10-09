@@ -1330,6 +1330,357 @@ paths:
           content: *id001
       security:
       - HTTPBearer: []
+  /orders:
+    post:
+      tags:
+      - Orders
+      summary: Place an order from the active cart (Idempotency-Key required)
+      operationId: place_order
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          title: Idempotency-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceOrderRequest'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /orders/{order_id}:
+    get:
+      tags:
+      - Orders
+      summary: Order detail with status history (customer, owning seller or staff)
+      operationId: get_order
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /orders/{order_id}/cancel:
+    post:
+      tags:
+      - Orders
+      summary: Customer cancels (only while waiting for the store)
+      operationId: cancel_order
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /customer/orders:
+    get:
+      tags:
+      - Orders
+      summary: Customer order history
+      operationId: customer_orders
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /seller/orders:
+    get:
+      tags:
+      - Seller orders
+      summary: Seller queue and history
+      operationId: seller_orders
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: store_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Store Id
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - name: group
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - needs_action
+            - active
+            - done
+            type: string
+          - type: 'null'
+          title: Group
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /seller/orders/{order_id}/accept:
+    post:
+      tags:
+      - Seller orders
+      summary: Accept (COD → CONFIRMED → PREPARING; mobile money → AWAITING_PAYMENT)
+      operationId: accept
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /seller/orders/{order_id}/reject:
+    post:
+      tags:
+      - Seller orders
+      summary: Reject with reason; releases stock
+      operationId: reject
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /seller/orders/{order_id}/ready:
+    post:
+      tags:
+      - Seller orders
+      summary: Mark ready for pickup; creates the delivery
+      operationId: mark_ready
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /seller/analytics:
+    get:
+      tags:
+      - Seller orders
+      summary: Sales totals, acceptance rate and best sellers
+      operationId: analytics
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: store_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Store Id
+      - name: period
+        in: query
+        required: false
+        schema:
+          enum:
+          - day
+          - week
+          - month
+          type: string
+          default: day
+          title: Period
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Analytics'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /ops/orders/{order_id}/cancel:
+    post:
+      tags:
+      - Operations
+      summary: Operations cancel a pre-pickup order with a reason
+      operationId: ops_cancel
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Order Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpsCancelRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
 components:
   schemas:
     AddressInput:
@@ -1461,6 +1812,63 @@ components:
       additionalProperties: false
       type: object
       title: AddressPatch
+    Analytics:
+      properties:
+        period:
+          type: string
+          title: Period
+        sales_total:
+          type: integer
+          title: Sales Total
+        orders_count:
+          type: integer
+          title: Orders Count
+        acceptance_rate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Acceptance Rate
+        rejected:
+          type: integer
+          title: Rejected
+        expired:
+          type: integer
+          title: Expired
+        best_sellers:
+          items:
+            $ref: '#/components/schemas/BestSeller'
+          type: array
+          title: Best Sellers
+      type: object
+      required:
+      - period
+      - sales_total
+      - orders_count
+      - acceptance_rate
+      - rejected
+      - expired
+      - best_sellers
+      title: Analytics
+    BestSeller:
+      properties:
+        product_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Product Id
+        name:
+          type: string
+          title: Name
+        units:
+          type: integer
+          title: Units
+      type: object
+      required:
+      - product_id
+      - name
+      - units
+      title: BestSeller
     Body_import_products:
       properties:
         file:
@@ -1637,6 +2045,51 @@ components:
       - name
       - slug
       title: CategoryOut
+    DeliveryInfo:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        status:
+          type: string
+          title: Status
+        rider:
+          anyOf:
+          - $ref: '#/components/schemas/RiderInfo'
+          - type: 'null'
+        pickup_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Pickup Code
+          description: Seller only, once the rider is at the store
+        dropoff_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Dropoff Code
+          description: Customer only, while in transit
+        return_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Return Code
+          description: Seller only, while items are coming back
+        cod_amount:
+          type: integer
+          title: Cod Amount
+          default: 0
+        failure_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Failure Reason
+      type: object
+      required:
+      - id
+      - status
+      title: DeliveryInfo
     EventInput:
       properties:
         event_type:
@@ -1834,6 +2287,233 @@ components:
       - roles
       - profile
       title: MeOut
+    OpsCancelRequest:
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 3
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - reason
+      title: OpsCancelRequest
+    OrderAddress:
+      properties:
+        label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Label
+        area:
+          type: string
+          title: Area
+        landmark:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Landmark
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+        lat:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lng
+        contact_phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Phone
+      type: object
+      required:
+      - area
+      title: OrderAddress
+    OrderItemOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        product_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Product Id
+        product_name:
+          type: string
+          title: Product Name
+        image_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image Url
+        size:
+          type: string
+          title: Size
+        colour:
+          type: string
+          title: Colour
+        quantity:
+          type: integer
+          title: Quantity
+        unit_price:
+          type: integer
+          title: Unit Price
+        outcome:
+          anyOf:
+          - type: string
+            enum:
+            - kept
+            - returned
+          - type: 'null'
+          title: Outcome
+        returned_quantity:
+          type: integer
+          title: Returned Quantity
+          default: 0
+      type: object
+      required:
+      - id
+      - product_id
+      - product_name
+      - image_url
+      - size
+      - colour
+      - quantity
+      - unit_price
+      title: OrderItemOut
+    OrderOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        code:
+          type: string
+          title: Code
+        status:
+          type: string
+          title: Status
+        store:
+          $ref: '#/components/schemas/StoreRef'
+        items:
+          items:
+            $ref: '#/components/schemas/OrderItemOut'
+          type: array
+          title: Items
+        subtotal:
+          type: integer
+          title: Subtotal
+        delivery_fee:
+          type: integer
+          title: Delivery Fee
+        small_order_fee:
+          type: integer
+          title: Small Order Fee
+        discount_total:
+          type: integer
+          title: Discount Total
+        total:
+          type: integer
+          title: Total
+        payment_method:
+          type: string
+          title: Payment Method
+        payment_status:
+          type: string
+          title: Payment Status
+        try_at_door:
+          type: boolean
+          title: Try At Door
+        seller_deadline_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Seller Deadline At
+        promised_by:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Promised By
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        address:
+          anyOf:
+          - $ref: '#/components/schemas/OrderAddress'
+          - type: 'null'
+        history:
+          items:
+            $ref: '#/components/schemas/StatusEvent'
+          type: array
+          title: History
+        can_cancel:
+          type: boolean
+          title: Can Cancel
+          default: false
+        payment:
+          anyOf:
+          - $ref: '#/components/schemas/PaymentInfo'
+          - type: 'null'
+        delivery:
+          anyOf:
+          - $ref: '#/components/schemas/DeliveryInfo'
+          - type: 'null'
+        commission_amount:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Commission Amount
+      type: object
+      required:
+      - id
+      - code
+      - status
+      - store
+      - items
+      - subtotal
+      - delivery_fee
+      - small_order_fee
+      - discount_total
+      - total
+      - payment_method
+      - payment_status
+      - try_at_door
+      - seller_deadline_at
+      - promised_by
+      - created_at
+      - history
+      title: OrderOut
+    OrderPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/OrderOut'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      type: object
+      required:
+      - items
+      title: OrderPage
     OtpRequest:
       properties:
         phone:
@@ -1865,6 +2545,80 @@ components:
       - phone
       - code
       title: OtpVerify
+    PaymentInfo:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        method:
+          type: string
+          title: Method
+        status:
+          type: string
+          title: Status
+        prompts_sent:
+          type: integer
+          title: Prompts Sent
+        max_prompts:
+          type: integer
+          title: Max Prompts
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Expires At
+        provider_reference:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider Reference
+      type: object
+      required:
+      - id
+      - method
+      - status
+      - prompts_sent
+      - max_prompts
+      - expires_at
+      title: PaymentInfo
+    PlaceOrderRequest:
+      properties:
+        address_id:
+          type: string
+          format: uuid
+          title: Address Id
+        payment_method:
+          type: string
+          enum:
+          - cod
+          - mtn
+          - airtel
+          title: Payment Method
+        try_at_door:
+          type: boolean
+          title: Try At Door
+        coupon_code:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Coupon Code
+        expected_total:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Expected Total
+          description: Total the customer saw; 409 PRICE_CHANGED
+      additionalProperties: false
+      type: object
+      required:
+      - address_id
+      - payment_method
+      - try_at_door
+      title: PlaceOrderRequest
     ProductCreate:
       properties:
         store_id:
@@ -2383,6 +3137,66 @@ components:
       additionalProperties: false
       type: object
       title: RefreshRequest
+    RejectRequest:
+      properties:
+        reason:
+          type: string
+          enum:
+          - out_of_stock
+          - store_closing
+          - other
+          title: Reason
+        note:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Note
+      additionalProperties: false
+      type: object
+      required:
+      - reason
+      title: RejectRequest
+    RiderInfo:
+      properties:
+        name:
+          type: string
+          title: Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        vehicle:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vehicle
+        plate:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Plate
+        lat:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lng
+        location_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Location At
+      type: object
+      required:
+      - name
+      title: RiderInfo
     RoleOut:
       properties:
         role:
@@ -2629,6 +3443,32 @@ components:
       - service_radius_km
       - kyc_status
       title: SellerStoreOut
+    StatusEvent:
+      properties:
+        from_status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: From Status
+        to_status:
+          type: string
+          title: To Status
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+        at:
+          type: string
+          format: date-time
+          title: At
+      type: object
+      required:
+      - from_status
+      - to_status
+      - reason
+      - at
+      title: StatusEvent
     StockConfirm:
       properties:
         product_ids:

@@ -231,3 +231,5 @@ export const COLOUR_SWATCH: Record<string, string> = {
 };
 export const swatchFor = (colour: string): string =>
   COLOUR_SWATCH[colour.trim().toLowerCase()] ?? "var(--chip)";
+
+export { buildTimeline, type HistoryEvent, type TimelineRow } from "./timeline";

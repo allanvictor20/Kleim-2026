@@ -3,6 +3,7 @@ import { DesktopShell, EmptyState, SkeletonList, type NavItem } from "@kleim/ui"
 import type { ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useCurrentStore } from "./lib/api";
+import { OrdersScreen } from "./routes/Orders";
 import { ProductEditScreen } from "./routes/ProductEdit";
 import { ProductsScreen } from "./routes/Products";
 import { StockScreen } from "./routes/Stock";
@@ -78,7 +79,7 @@ export function App() {
               path="/"
               element={
                 <RequireStore>
-                  <Soon title="Orders" />
+                  <OrdersScreen />
                 </RequireStore>
               }
             />

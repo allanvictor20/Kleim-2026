@@ -24,3 +24,26 @@ describe("small formatters", () => {
     expect(formatKm(3.42)).toBe("3.4 km");
   });
 });
+
+import { buildTimeline } from "./timeline";
+
+describe("buildTimeline", () => {
+  it("marks the current step and greys out the rest", () => {
+    const rows = buildTimeline("PREPARING", [
+      { to_status: "PENDING_SELLER", at: "2026-10-02T10:00:00Z" },
+      { to_status: "ACCEPTED", at: "2026-10-02T10:01:00Z" },
+      { to_status: "CONFIRMED", at: "2026-10-02T10:01:00Z" },
+      { to_status: "PREPARING", at: "2026-10-02T10:01:00Z" },
+    ]);
+    expect(rows.map((r) => r.state)).toEqual(["done", "now", "todo", "todo", "todo"]);
+    expect(rows[1].label).toBe("Store is packing");
+  });
+
+  it("shows failures in the bad state with the reason", () => {
+    const rows = buildTimeline("REJECTED", [
+      { to_status: "PENDING_SELLER", at: "2026-10-02T10:00:00Z" },
+      { to_status: "REJECTED", at: "2026-10-02T10:03:00Z", reason: "out_of_stock" },
+    ]);
+    expect(rows[1]).toMatchObject({ state: "bad", note: "out of stock" });
+  });
+});

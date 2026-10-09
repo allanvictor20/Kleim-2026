@@ -67,8 +67,8 @@ def build_openapi(app: FastAPI) -> dict[str, Any]:
     schemas.pop("HTTPValidationError", None)
     schemas.pop("ValidationError", None)
     schemas["Error"] = ERROR_SCHEMA
-    for path, item in spec.get("paths", {}).items():
-        for method, op in item.items():
+    for item in spec.get("paths", {}).values():
+        for op in item.values():
             if not isinstance(op, dict) or "responses" not in op:
                 continue
             responses = op["responses"]
@@ -78,15 +78,5 @@ def build_openapi(app: FastAPI) -> dict[str, Any]:
                     **_ERROR_REF,
                 }
             responses.setdefault("4XX", {"description": "Error (SDD §15.1 shape)", **_ERROR_REF})
-            if method == "post" and path in ("/orders", "/orders/{order_id}/pay"):
-                op.setdefault("parameters", []).append(
-                    {
-                        "name": "Idempotency-Key",
-                        "in": "header",
-                        "required": True,
-                        "schema": {"type": "string", "format": "uuid"},
-                        "description": "Same key within 24 h returns the original response",
-                    }
-                )
     app.openapi_schema = spec
     return spec

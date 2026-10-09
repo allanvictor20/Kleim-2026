@@ -61,11 +61,11 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestIdMiddleware)
 
     @app.get("/health/live", tags=["Health"])
-    def live() -> dict[str, str]:
+    def health_live() -> dict[str, str]:
         return {"status": "ok"}
 
     @app.get("/health/ready", tags=["Health"], response_model=None)
-    async def ready() -> dict[str, str] | JSONResponse:
+    async def health_ready() -> dict[str, str] | JSONResponse:
         checks: dict[str, str] = {}
         try:
             async with sessionmaker()() as session:
