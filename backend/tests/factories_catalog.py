@@ -82,3 +82,25 @@ async def make_product(
 
 def variant(product: Product, size: str, colour: str) -> ProductVariant:
     return next(v for v in product.variants if v.size == size and v.colour == colour)
+
+
+async def make_zone(
+    session: AsyncSession,
+    *,
+    name: str = "Kampala Central",
+    ring: list[tuple[float, float]] | None = None,
+    surcharge: int = 0,
+    active: bool = True,
+) -> Any:
+    from app.core.geo import polygon_wkt
+    from app.pricing.models import DeliveryZone
+
+    zone = DeliveryZone(
+        name=name,
+        area=polygon_wkt(ring or [(0.28, 32.54), (0.28, 32.63), (0.37, 32.63), (0.37, 32.54)]),
+        surcharge=surcharge,
+        active=active,
+    )
+    session.add(zone)
+    await session.commit()
+    return zone

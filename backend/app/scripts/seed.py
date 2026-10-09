@@ -22,7 +22,7 @@ from app import models_registry  # noqa: F401
 from app.catalog.models import Category, Product, ProductImage, ProductVariant
 from app.core.clock import now
 from app.core.db import sessionmaker
-from app.core.geo import point_wkt
+from app.core.geo import point_wkt, polygon_wkt
 from app.identity.models import User, UserRole
 from app.profiles.models import CustomerProfile
 
@@ -460,7 +460,25 @@ async def seed_perf(session: AsyncSession, count: int) -> None:
             await session.flush()
 
 
-EXTRA_SEEDERS: list[Any] = []  # later modules append (zones, rider profiles)
+async def seed_zones(session: AsyncSession, users: dict[str, User]) -> None:
+    """Launch zones (Appendix C #7): Kampala CBD and Makerere/Wandegeya (with Kololo)."""
+    from app.pricing.models import DeliveryZone
+
+    zones = [
+        ("Kampala Central", [(0.295, 32.555), (0.295, 32.615), (0.330, 32.615), (0.330, 32.555)], 0),
+        (
+            "Makerere, Wandegeya & Kololo",
+            [(0.330, 32.550), (0.330, 32.615), (0.360, 32.615), (0.360, 32.550)],
+            500,
+        ),
+    ]
+    for name, ring, surcharge in zones:
+        if await session.scalar(select(DeliveryZone.id).where(DeliveryZone.name == name)) is None:
+            session.add(DeliveryZone(name=name, area=polygon_wkt(ring), surcharge=surcharge, active=True))
+    await session.flush()
+
+
+EXTRA_SEEDERS: list[Any] = [seed_zones]
 
 
 async def main(perf: int) -> None:

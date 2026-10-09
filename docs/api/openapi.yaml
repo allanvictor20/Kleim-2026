@@ -1186,6 +1186,150 @@ paths:
         4XX:
           description: Error (SDD §15.1 shape)
           content: *id001
+  /cart:
+    get:
+      tags:
+      - Cart
+      summary: Active cart (empty object if none)
+      operationId: get_cart
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartOut'
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    delete:
+      tags:
+      - Cart
+      summary: Empty the cart
+      operationId: clear_cart
+      responses:
+        '204':
+          description: Successful Response
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /cart/items:
+    post:
+      tags:
+      - Cart
+      summary: Add a variant (409 CART_STORE_CONFLICT if another store)
+      operationId: add_item
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemInput'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /cart/items/{item_id}:
+    patch:
+      tags:
+      - Cart
+      summary: Change quantity
+      operationId: set_quantity
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Item Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+    delete:
+      tags:
+      - Cart
+      summary: Remove item
+      operationId: remove_item
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: item_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Item Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /checkout/quote:
+    post:
+      tags:
+      - Cart
+      summary: Revalidate stock and compute totals, fee and arrives-by
+      operationId: checkout_quote
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
 components:
   schemas:
     AddressInput:
@@ -1355,6 +1499,120 @@ components:
       - token
       - file
       title: Body_local_upload
+    CartItemInput:
+      properties:
+        variant_id:
+          type: string
+          format: uuid
+          title: Variant Id
+        quantity:
+          type: integer
+          maximum: 20.0
+          minimum: 1.0
+          title: Quantity
+        replace_cart:
+          type: boolean
+          title: Replace Cart
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - variant_id
+      - quantity
+      title: CartItemInput
+    CartItemOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        variant_id:
+          type: string
+          format: uuid
+          title: Variant Id
+        product_id:
+          type: string
+          format: uuid
+          title: Product Id
+        product_name:
+          type: string
+          title: Product Name
+        image_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image Url
+        size:
+          type: string
+          title: Size
+        colour:
+          type: string
+          title: Colour
+        quantity:
+          type: integer
+          title: Quantity
+        unit_price:
+          type: integer
+          title: Unit Price
+        price_changed:
+          type: boolean
+          title: Price Changed
+          default: false
+        available:
+          type: integer
+          title: Available
+      type: object
+      required:
+      - id
+      - variant_id
+      - product_id
+      - product_name
+      - size
+      - colour
+      - quantity
+      - unit_price
+      - available
+      title: CartItemOut
+    CartItemPatch:
+      properties:
+        quantity:
+          type: integer
+          maximum: 20.0
+          minimum: 1.0
+          title: Quantity
+      additionalProperties: false
+      type: object
+      required:
+      - quantity
+      title: CartItemPatch
+    CartOut:
+      properties:
+        id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Id
+        store:
+          anyOf:
+          - $ref: '#/components/schemas/StoreRef'
+          - type: 'null'
+        items:
+          items:
+            $ref: '#/components/schemas/CartItemOut'
+          type: array
+          title: Items
+          default: []
+        subtotal:
+          type: integer
+          title: Subtotal
+          default: 0
+        count:
+          type: integer
+          title: Count
+          default: 0
+      type: object
+      title: CartOut
     CategoryOut:
       properties:
         id:
@@ -1996,6 +2254,125 @@ components:
       additionalProperties: false
       type: object
       title: ProfileUpdate
+    QuoteLineOut:
+      properties:
+        variant_id:
+          type: string
+          format: uuid
+          title: Variant Id
+        product_id:
+          type: string
+          format: uuid
+          title: Product Id
+        product_name:
+          type: string
+          title: Product Name
+        image_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image Url
+        size:
+          type: string
+          title: Size
+        colour:
+          type: string
+          title: Colour
+        quantity:
+          type: integer
+          title: Quantity
+        unit_price:
+          type: integer
+          title: Unit Price
+        price_changed:
+          type: boolean
+          title: Price Changed
+      type: object
+      required:
+      - variant_id
+      - product_id
+      - product_name
+      - image_url
+      - size
+      - colour
+      - quantity
+      - unit_price
+      - price_changed
+      title: QuoteLineOut
+    QuoteOut:
+      properties:
+        store:
+          $ref: '#/components/schemas/StoreRef'
+        items:
+          items:
+            $ref: '#/components/schemas/QuoteLineOut'
+          type: array
+          title: Items
+        subtotal:
+          type: integer
+          title: Subtotal
+        delivery_fee:
+          type: integer
+          title: Delivery Fee
+        small_order_fee:
+          type: integer
+          title: Small Order Fee
+        discount:
+          type: integer
+          title: Discount
+        total:
+          type: integer
+          title: Total
+        distance_km:
+          type: number
+          title: Distance Km
+        zone:
+          type: string
+          title: Zone
+        arrives_by:
+          type: string
+          format: date-time
+          title: Arrives By
+        arrives_today:
+          type: boolean
+          title: Arrives Today
+        warnings:
+          items:
+            type: string
+          type: array
+          title: Warnings
+          default: []
+      type: object
+      required:
+      - store
+      - items
+      - subtotal
+      - delivery_fee
+      - small_order_fee
+      - discount
+      - total
+      - distance_km
+      - zone
+      - arrives_by
+      - arrives_today
+      title: QuoteOut
+    QuoteRequest:
+      properties:
+        address_id:
+          type: string
+          format: uuid
+          title: Address Id
+        coupon_code:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Coupon Code
+      additionalProperties: false
+      type: object
+      required:
+      - address_id
+      title: QuoteRequest
     RefreshRequest:
       properties:
         refresh_token:

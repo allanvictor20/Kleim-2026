@@ -33,3 +33,14 @@ export function RequireCustomer({ children }: { children: ReactNode }) {
     </AuthGate>
   );
 }
+
+export interface PageOptions {
+  nav?: boolean;
+  auth?: boolean;
+}
+
+export function page(element: ReactNode, { nav = true, auth = false }: PageOptions = {}) {
+  return (
+    <CustomerShell nav={nav}>{auth ? <RequireCustomer>{element}</RequireCustomer> : element}</CustomerShell>
+  );
+}

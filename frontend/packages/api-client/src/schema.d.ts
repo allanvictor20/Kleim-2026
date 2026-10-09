@@ -487,6 +487,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active cart (empty object if none) */
+        get: operations["get_cart"];
+        put?: never;
+        post?: never;
+        /** Empty the cart */
+        delete: operations["clear_cart"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cart/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a variant (409 CART_STORE_CONFLICT if another store) */
+        post: operations["add_item"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cart/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove item */
+        delete: operations["remove_item"];
+        options?: never;
+        head?: never;
+        /** Change quantity */
+        patch: operations["set_quantity"];
+        trace?: never;
+    };
+    "/checkout/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revalidate stock and compute totals, fee and arrives-by */
+        post: operations["checkout_quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -535,7 +605,7 @@ export interface components {
              * Is Default
              * @default false
              */
-            is_default: boolean;
+            is_default?: boolean;
         };
         /** AddressPatch */
         AddressPatch: {
@@ -569,6 +639,84 @@ export interface components {
             /** File */
             file: string;
         };
+        /** CartItemInput */
+        CartItemInput: {
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Replace Cart
+             * @default false
+             */
+            replace_cart?: boolean;
+        };
+        /** CartItemOut */
+        CartItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Product Name */
+            product_name: string;
+            /** Image Url */
+            image_url?: string | null;
+            /** Size */
+            size: string;
+            /** Colour */
+            colour: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit Price */
+            unit_price: number;
+            /**
+             * Price Changed
+             * @default false
+             */
+            price_changed?: boolean;
+            /** Available */
+            available: number;
+        };
+        /** CartItemPatch */
+        CartItemPatch: {
+            /** Quantity */
+            quantity: number;
+        };
+        /** CartOut */
+        CartOut: {
+            /** Id */
+            id?: string | null;
+            store?: components["schemas"]["StoreRef"] | null;
+            /**
+             * Items
+             * @default []
+             */
+            items?: components["schemas"]["CartItemOut"][];
+            /**
+             * Subtotal
+             * @default 0
+             */
+            subtotal?: number;
+            /**
+             * Count
+             * @default 0
+             */
+            count?: number;
+        };
         /** CategoryOut */
         CategoryOut: {
             /**
@@ -584,7 +732,7 @@ export interface components {
              * Children
              * @default []
              */
-            children: components["schemas"]["CategoryOut"][];
+            children?: components["schemas"]["CategoryOut"][];
         };
         /** EventInput */
         EventInput: {
@@ -729,7 +877,7 @@ export interface components {
              * @default draft
              * @enum {string}
              */
-            status: "draft" | "active";
+            status?: "draft" | "active";
             /** Variants */
             variants?: components["schemas"]["VariantInput"][];
         };
@@ -757,29 +905,29 @@ export interface components {
              * Reasons
              * @default []
              */
-            reasons: string[];
+            reasons?: string[];
             /** Description */
             description?: string | null;
             /**
              * Images
              * @default []
              */
-            images: components["schemas"]["ImageOut"][];
+            images?: components["schemas"]["ImageOut"][];
             /**
              * Style Tags
              * @default []
              */
-            style_tags: string[];
+            style_tags?: string[];
             /**
              * Occasion Tags
              * @default []
              */
-            occasion_tags: string[];
+            occasion_tags?: string[];
             /**
              * Variants
              * @default []
              */
-            variants: components["schemas"]["VariantOut"][];
+            variants?: components["schemas"]["VariantOut"][];
             /** Status */
             status: string;
             /** Category Id */
@@ -803,7 +951,7 @@ export interface components {
              * Total Estimate
              * @default 0
              */
-            total_estimate: number;
+            total_estimate?: number;
         };
         /** ProductPatch */
         ProductPatch: {
@@ -852,7 +1000,7 @@ export interface components {
              * Reasons
              * @default []
              */
-            reasons: string[];
+            reasons?: string[];
         };
         /** ProfileOut */
         ProfileOut: {
@@ -864,12 +1012,12 @@ export interface components {
              * Preferred Styles
              * @default []
              */
-            preferred_styles: string[];
+            preferred_styles?: string[];
             /**
              * Preferred Colours
              * @default []
              */
-            preferred_colours: string[];
+            preferred_colours?: string[];
             /** Default Address Id */
             default_address_id?: string | null;
             /** Size Profile */
@@ -891,6 +1039,75 @@ export interface components {
             preferred_colours?: string[] | null;
             /** Default Address Id */
             default_address_id?: string | null;
+        };
+        /** QuoteLineOut */
+        QuoteLineOut: {
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Product Name */
+            product_name: string;
+            /** Image Url */
+            image_url: string | null;
+            /** Size */
+            size: string;
+            /** Colour */
+            colour: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit Price */
+            unit_price: number;
+            /** Price Changed */
+            price_changed: boolean;
+        };
+        /** QuoteOut */
+        QuoteOut: {
+            store: components["schemas"]["StoreRef"];
+            /** Items */
+            items: components["schemas"]["QuoteLineOut"][];
+            /** Subtotal */
+            subtotal: number;
+            /** Delivery Fee */
+            delivery_fee: number;
+            /** Small Order Fee */
+            small_order_fee: number;
+            /** Discount */
+            discount: number;
+            /** Total */
+            total: number;
+            /** Distance Km */
+            distance_km: number;
+            /** Zone */
+            zone: string;
+            /**
+             * Arrives By
+             * Format: date-time
+             */
+            arrives_by: string;
+            /** Arrives Today */
+            arrives_today: boolean;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings?: string[];
+        };
+        /** QuoteRequest */
+        QuoteRequest: {
+            /**
+             * Address Id
+             * Format: uuid
+             */
+            address_id: string;
+            /** Coupon Code */
+            coupon_code?: string | null;
         };
         /** RefreshRequest */
         RefreshRequest: {
@@ -936,29 +1153,29 @@ export interface components {
              * Reasons
              * @default []
              */
-            reasons: string[];
+            reasons?: string[];
             /** Description */
             description?: string | null;
             /**
              * Images
              * @default []
              */
-            images: components["schemas"]["ImageOut"][];
+            images?: components["schemas"]["ImageOut"][];
             /**
              * Style Tags
              * @default []
              */
-            style_tags: string[];
+            style_tags?: string[];
             /**
              * Occasion Tags
              * @default []
              */
-            occasion_tags: string[];
+            occasion_tags?: string[];
             /**
              * Variants
              * @default []
              */
-            variants: components["schemas"]["VariantOut"][];
+            variants?: components["schemas"]["VariantOut"][];
             /** Status */
             status: string;
             /** Category Id */
@@ -979,7 +1196,7 @@ export interface components {
              * Low Stock
              * @default false
              */
-            low_stock: boolean;
+            low_stock?: boolean;
             /**
              * Created At
              * Format: date-time
@@ -1165,7 +1382,7 @@ export interface components {
              * Is New User
              * @default false
              */
-            is_new_user: boolean;
+            is_new_user?: boolean;
         };
         /** UploadSignature */
         UploadSignature: {
@@ -1212,7 +1429,7 @@ export interface components {
              * Reserved Quantity
              * @default 0
              */
-            reserved_quantity: number;
+            reserved_quantity?: number;
             /** Available */
             available: number;
             /** Active */
@@ -2635,6 +2852,228 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get_cart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartOut"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    clear_cart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    add_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartItemInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartOut"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    remove_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    set_quantity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartItemPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartOut"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    checkout_quote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteOut"];
                 };
             };
             /** @description VALIDATION_ERROR or a business rule (see code) */

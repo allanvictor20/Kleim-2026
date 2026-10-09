@@ -1,4 +1,8 @@
-/** Routes added by later modules (bag and checkout, orders, tracking, notifications, quiz). */
+import { Route } from "react-router-dom";
+import { page } from "../lib/shell";
+import { BagScreen } from "./Bag";
+
+/** Routes added by later modules (bag, orders, tracking, notifications, quiz). */
 export function extraRoutes() {
-  return null;
+  return [<Route key="bag" path="/bag" element={page(<BagScreen />, { nav: false, auth: true })} />];
 }
