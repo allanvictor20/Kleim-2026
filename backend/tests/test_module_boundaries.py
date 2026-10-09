@@ -8,7 +8,12 @@ import ast
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1] / "app"
-MODULES = {p.name for p in APP.iterdir() if (p / "__init__.py").exists()} - {"core", "integrations", "workers", "scripts"}
+MODULES = {p.name for p in APP.iterdir() if (p / "__init__.py").exists()} - {
+    "core",
+    "integrations",
+    "workers",
+    "scripts",
+}
 MODEL_READERS = {"search", "recommendations", "admin", "ledger"}
 
 

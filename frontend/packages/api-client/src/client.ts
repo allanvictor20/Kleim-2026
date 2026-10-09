@@ -36,6 +36,20 @@ export class ApiError extends Error {
   }
 }
 
+/** Pseudonymous per-tab id for interaction events (SDD §16.4); not personal data. */
+export function sessionId(): string {
+  try {
+    let id = sessionStorage.getItem("kleim_sid");
+    if (!id) {
+      id = crypto.randomUUID();
+      sessionStorage.setItem("kleim_sid", id);
+    }
+    return id;
+  } catch {
+    return "no-storage";
+  }
+}
+
 let refreshing: Promise<boolean> | null = null;
 
 /** Exchange the refresh cookie for a new access token. Concurrent callers share one request. */
@@ -74,6 +88,7 @@ const authMiddleware: Middleware = {
   async onRequest({ request, id }) {
     const token = useAuthStore.getState().accessToken;
     if (token) request.headers.set("Authorization", `Bearer ${token}`);
+    request.headers.set("X-Session-Id", sessionId());
     if (!request.url.includes("/auth/")) pending.set(id, request.clone());
     return request;
   },
@@ -111,6 +126,7 @@ export async function request<T = unknown>(path: string, init: RequestInit = {})
     const headers = new Headers(init.headers);
     const token = useAuthStore.getState().accessToken;
     if (token) headers.set("Authorization", `Bearer ${token}`);
+    headers.set("X-Session-Id", sessionId());
     if (init.body && typeof init.body === "string" && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }

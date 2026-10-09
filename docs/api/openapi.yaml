@@ -858,6 +858,334 @@ paths:
           content: *id001
       security:
       - HTTPBearer: []
+  /products:
+    get:
+      tags:
+      - Browse
+      summary: Search, filter and sort products
+      operationId: search_products
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Q
+      - name: occasion
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Occasion
+      - name: category
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Category
+      - name: size
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Size
+      - name: colour
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Colour
+      - name: min_price
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          title: Min Price
+      - name: max_price
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          title: Max Price
+      - name: address_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          description: Distance origin
+          title: Address Id
+        description: Distance origin
+      - name: deliver_today
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Deliver Today
+      - name: store_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Store Id
+      - name: sort
+        in: query
+        required: false
+        schema:
+          enum:
+          - best_match
+          - price_asc
+          - price_desc
+          - nearest
+          - newest
+          type: string
+          default: best_match
+          title: Sort
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cursor
+      - name: x-session-id
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Session-Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /products/{product_id}:
+    get:
+      tags:
+      - Browse
+      summary: Product detail with variants and stock
+      operationId: product_detail
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Product Id
+      - name: address_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Address Id
+      - name: x-session-id
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Session-Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /me/favorites:
+    get:
+      tags:
+      - Me
+      summary: Saved products and stores
+      operationId: list_favorites
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: address_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Address Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FavoriteOut'
+                title: Response List Favorites
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+    post:
+      tags:
+      - Me
+      summary: Save a product or store
+      operationId: add_favorite
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: x-session-id
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Session-Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FavoriteInput'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /me/favorites/{target_type}/{target_id}:
+    delete:
+      tags:
+      - Me
+      summary: Remove a saved item
+      operationId: remove_favorite
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: target_type
+        in: path
+        required: true
+        schema:
+          enum:
+          - product
+          - store
+          type: string
+          title: Target Type
+      - name: target_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Target Id
+      - name: x-session-id
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Session-Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /events:
+    post:
+      tags:
+      - Browse
+      summary: Log a client interaction (click with position)
+      operationId: log_event
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: x-session-id
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Session-Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
 components:
   schemas:
     AddressInput:
@@ -1051,6 +1379,95 @@ components:
       - name
       - slug
       title: CategoryOut
+    EventInput:
+      properties:
+        event_type:
+          type: string
+          enum:
+          - click
+          - view
+          - add_to_cart
+          - remove_from_cart
+          - share
+          - filter
+          title: Event Type
+        target_type:
+          anyOf:
+          - type: string
+            enum:
+            - product
+            - store
+          - type: 'null'
+          title: Target Type
+        target_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Target Id
+        position:
+          anyOf:
+          - type: integer
+            maximum: 1000.0
+            minimum: 0.0
+          - type: 'null'
+          title: Position
+        metadata:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Metadata
+      additionalProperties: false
+      type: object
+      required:
+      - event_type
+      title: EventInput
+    FavoriteInput:
+      properties:
+        target_type:
+          type: string
+          enum:
+          - product
+          - store
+          title: Target Type
+        target_id:
+          type: string
+          format: uuid
+          title: Target Id
+      additionalProperties: false
+      type: object
+      required:
+      - target_type
+      - target_id
+      title: FavoriteInput
+    FavoriteOut:
+      properties:
+        target_type:
+          type: string
+          title: Target Type
+        target_id:
+          type: string
+          format: uuid
+          title: Target Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        product:
+          anyOf:
+          - $ref: '#/components/schemas/ProductSummary'
+          - type: 'null'
+        store:
+          anyOf:
+          - $ref: '#/components/schemas/StoreRef'
+          - type: 'null'
+      type: object
+      required:
+      - target_type
+      - target_id
+      - created_at
+      title: FavoriteOut
     GeoPoint:
       properties:
         lat:
@@ -1257,6 +1674,128 @@ components:
       - name
       - base_price
       title: ProductCreate
+    ProductDetail:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        price:
+          type: integer
+          title: Price
+        image_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image Url
+        store:
+          $ref: '#/components/schemas/StoreRef'
+        distance_km:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Distance Km
+        in_stock:
+          type: boolean
+          title: In Stock
+        arrives:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Arrives
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+          default: []
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        images:
+          items:
+            $ref: '#/components/schemas/ImageOut'
+          type: array
+          title: Images
+          default: []
+        style_tags:
+          items:
+            type: string
+          type: array
+          title: Style Tags
+          default: []
+        occasion_tags:
+          items:
+            type: string
+          type: array
+          title: Occasion Tags
+          default: []
+        variants:
+          items:
+            $ref: '#/components/schemas/VariantOut'
+          type: array
+          title: Variants
+          default: []
+        status:
+          type: string
+          title: Status
+        category_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Category Id
+        attributes:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Attributes
+        arrives_by:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Arrives By
+        reliability_score:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Reliability Score
+      type: object
+      required:
+      - id
+      - name
+      - price
+      - store
+      - in_stock
+      - status
+      title: ProductDetail
+    ProductPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+          type: array
+          title: Items
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+        total_estimate:
+          type: integer
+          title: Total Estimate
+          default: 0
+      type: object
+      required:
+      - items
+      title: ProductPage
     ProductPatch:
       properties:
         name:
@@ -1328,6 +1867,52 @@ components:
       additionalProperties: false
       type: object
       title: ProductPatch
+    ProductSummary:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        price:
+          type: integer
+          title: Price
+        image_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Image Url
+        store:
+          $ref: '#/components/schemas/StoreRef'
+        distance_km:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Distance Km
+        in_stock:
+          type: boolean
+          title: In Stock
+        arrives:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Arrives
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+          default: []
+      type: object
+      required:
+      - id
+      - name
+      - price
+      - store
+      - in_stock
+      title: ProductSummary
     ProfileOut:
       properties:
         display_name:

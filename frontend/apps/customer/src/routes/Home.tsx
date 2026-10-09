@@ -1,0 +1,94 @@
+import { OCCASIONS, formatKm } from "@kleim/types";
+import { Card, Chip, ChipRow, EmptyState, SearchBox, Section, Tag } from "@kleim/ui";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { AddressSelector } from "../features/addresses/AddressSelector";
+import { useNearbyStores, useProductSearch } from "../features/catalog/api";
+import { ProductGrid } from "../features/catalog/ProductGrid";
+import { HomeExtras, HomeHeaderActions } from "../features/home/extras";
+
+/** Home: address, search, occasion chips, arrives-today rail, picks and nearby stores (SDD §20). */
+export function HomeScreen() {
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const today = useProductSearch({ deliver_today: true, sort: "best_match" });
+  const picks = useProductSearch({ sort: "best_match" });
+  const stores = useNearbyStores();
+  const todayItems = today.data?.pages.flatMap((p) => p.items) ?? [];
+  const pickItems = picks.data?.pages.flatMap((p) => p.items) ?? [];
+
+  return (
+    <>
+      <div className="k-row k-between">
+        <AddressSelector />
+        <HomeHeaderActions />
+      </div>
+      <h1 className="k-display">What are you dressing for?</h1>
+      <SearchBox value={q} onChange={setQ} onSubmit={(v) => navigate(`/search?q=${encodeURIComponent(v)}`)} />
+      <ChipRow label="Occasions">
+        {OCCASIONS.map((o) => (
+          <Chip key={o.key} onClick={() => navigate(`/search?occasion=${o.key}`)}>
+            {o.label}
+          </Chip>
+        ))}
+      </ChipRow>
+      <HomeExtras />
+      <Section
+        title="Arrives today"
+        action={
+          <Link className="k-btn k-text" to="/search?deliver_today=true">
+            See all
+          </Link>
+        }
+      >
+        {!today.isLoading && todayItems.length === 0 ? (
+          <p className="k-small k-muted">
+            Nothing can reach you today right now. Try again tomorrow morning.
+          </p>
+        ) : (
+          <ProductGrid items={todayItems.slice(0, 10)} loading={today.isLoading} context="home_today" rail />
+        )}
+      </Section>
+      <Section title="Picked for you">
+        {!picks.isLoading && pickItems.length === 0 ? (
+          <EmptyState
+            title="No items near you yet"
+            text="Boutiques are joining Kleim every week. Check back soon."
+          />
+        ) : (
+          <ProductGrid
+            items={pickItems}
+            loading={picks.isLoading}
+            context="home_picks"
+            hasMore={picks.hasNextPage}
+            loadingMore={picks.isFetchingNextPage}
+            onMore={() => void picks.fetchNextPage()}
+          />
+        )}
+      </Section>
+      <Section title="Boutiques near you">
+        <div className="k-hscroll">
+          {(stores.data?.items ?? []).map((s) => (
+            <Link
+              key={s.id}
+              to={`/s/${s.id}`}
+              style={{ color: "inherit", textDecoration: "none", flexShrink: 0 }}
+            >
+              <Card className="k-stack" as="article">
+                <span className="k-strong" style={{ minWidth: 150 }}>
+                  {s.name}
+                </span>
+                <span className="k-row" style={{ gap: 6 }}>
+                  <Tag tone={s.is_open ? "green" : "neutral"}>{s.is_open ? "Open" : "Closed"}</Tag>
+                  {s.distance_km != null ? (
+                    <span className="k-small k-muted">{formatKm(s.distance_km)}</span>
+                  ) : null}
+                </span>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </Section>
+    </>
+  );
+}

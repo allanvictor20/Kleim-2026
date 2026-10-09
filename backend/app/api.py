@@ -6,8 +6,16 @@ from app.addresses.router import router as addresses_router
 from app.catalog.router import router as catalog_router
 from app.identity.router import router as identity_router
 from app.profiles.router import router as profiles_router
+from app.search.router import router as search_router
 from app.stores.router import router as stores_router
 
 api_router = APIRouter()
-for router in (identity_router, profiles_router, addresses_router, stores_router, catalog_router):
+for router in (
+    identity_router,
+    profiles_router,
+    addresses_router,
+    stores_router,
+    catalog_router,
+    search_router,
+):
     api_router.include_router(router)
