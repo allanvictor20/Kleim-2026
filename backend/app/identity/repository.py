@@ -2,7 +2,7 @@ import uuid
 from collections.abc import Sequence
 from datetime import datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.identity.models import OtpCode, User, UserRole
@@ -16,6 +16,17 @@ async def get_user_by_phone(session: AsyncSession, phone: str) -> User | None:
     return await session.scalar(select(User).where(User.phone == phone))
 
 
+async def get_user_by_email(session: AsyncSession, email: str) -> User | None:
+    return await session.scalar(select(User).where(func.lower(User.email) == email.lower()))
+
+
+async def phone_taken(session: AsyncSession, phone: str, exclude: uuid.UUID | None = None) -> bool:
+    stmt = select(User.id).where(User.phone == phone)
+    if exclude is not None:
+        stmt = stmt.where(User.id != exclude)
+    return await session.scalar(stmt) is not None
+
+
 async def get_users(session: AsyncSession, ids: Sequence[uuid.UUID]) -> Sequence[User]:
     if not ids:
         return []
@@ -23,7 +34,9 @@ async def get_users(session: AsyncSession, ids: Sequence[uuid.UUID]) -> Sequence
 
 
 async def email_taken(session: AsyncSession, email: str, exclude: uuid.UUID) -> bool:
-    found = await session.scalar(select(User.id).where(User.email == email, User.id != exclude))
+    found = await session.scalar(
+        select(User.id).where(func.lower(User.email) == email.lower(), User.id != exclude)
+    )
     return found is not None
 
 

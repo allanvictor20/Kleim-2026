@@ -17,6 +17,83 @@ servers:
 - url: https://staging.example.com/api/v1
   description: Staging (replace with real host)
 paths:
+  /auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Create an account with email, phone and password
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPairOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: &id001
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Sign in with email and password
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPairOut'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+  /me/password:
+    post:
+      tags:
+      - Auth
+      - Me
+      summary: Set or change the password
+      operationId: change_password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
   /auth/otp/request:
     post:
       tags:
@@ -41,10 +118,7 @@ paths:
                 title: Response Request Otp
         '422':
           description: VALIDATION_ERROR or a business rule (see code)
-          content: &id001
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          content: *id001
         4XX:
           description: Error (SDD §15.1 shape)
           content: *id001
@@ -5134,6 +5208,23 @@ components:
       - platform
       - unbalanced_transactions
       title: LedgerReport
+    LoginRequest:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: LoginRequest
     MarkPaidInput:
       properties:
         reference:
@@ -5160,6 +5251,16 @@ components:
           - type: string
           - type: 'null'
           title: Email
+        has_password:
+          type: boolean
+          title: Has Password
+          default: false
+        created_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Created At
         roles:
           items:
             $ref: '#/components/schemas/RoleOut'
@@ -5629,6 +5730,24 @@ components:
       - phone
       - code
       title: OtpVerify
+    PasswordChange:
+      properties:
+        current_password:
+          anyOf:
+          - type: string
+            maxLength: 128
+          - type: 'null'
+          title: Current Password
+        new_password:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: New Password
+      additionalProperties: false
+      type: object
+      required:
+      - new_password
+      title: PasswordChange
     PayRequest:
       properties:
         method:
@@ -6186,6 +6305,13 @@ components:
             format: email
           - type: 'null'
           title: Email
+        phone:
+          anyOf:
+          - type: string
+            maxLength: 20
+            minLength: 9
+          - type: 'null'
+          title: Phone
         usual_size:
           anyOf:
           - type: string
@@ -6440,6 +6566,50 @@ components:
       - reference
       - created_at
       title: RefundOut
+    RegisterRequest:
+      properties:
+        full_name:
+          type: string
+          maxLength: 60
+          minLength: 2
+          title: Full Name
+        email:
+          type: string
+          format: email
+          title: Email
+        phone:
+          type: string
+          maxLength: 20
+          minLength: 9
+          title: Phone
+          examples:
+          - '+256700000000'
+        password:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Password
+        role:
+          type: string
+          enum:
+          - customer
+          - seller
+          - rider
+          title: Role
+          default: customer
+        accept_terms:
+          type: boolean
+          const: true
+          title: Accept Terms
+      additionalProperties: false
+      type: object
+      required:
+      - full_name
+      - email
+      - phone
+      - password
+      - accept_terms
+      title: RegisterRequest
     ReissueInput:
       properties:
         kind:

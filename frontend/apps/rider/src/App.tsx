@@ -1,5 +1,13 @@
 import { AuthGate, RoleApplication, SessionBoundary } from "@kleim/api-client";
-import { BottomNav, EmptyState, MobileShell, SkeletonList, type NavItem } from "@kleim/ui";
+import {
+  BottomNav,
+  EmptyState,
+  MobileShell,
+  SkeletonList,
+  ThemeToggle,
+  TopNav,
+  type NavItem,
+} from "@kleim/ui";
 import type { ReactNode } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { riderRoutes } from "./routes/extra";
@@ -15,7 +23,14 @@ const NAV: NavItem[] = [
 
 function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  return <MobileShell nav={<BottomNav items={NAV} path={pathname} link={Link} />}>{children}</MobileShell>;
+  return (
+    <MobileShell
+      top={<TopNav items={NAV} path={pathname} link={Link} subtitle="Rider" actions={<ThemeToggle />} />}
+      nav={<BottomNav items={NAV} path={pathname} link={Link} />}
+    >
+      {children}
+    </MobileShell>
+  );
 }
 
 export function App() {
@@ -24,7 +39,7 @@ export function App() {
       <AuthGate
         role="rider"
         title="Ride with Kleim"
-        subtitle="Sign in with your phone number to receive delivery jobs."
+        subtitle="Sign in with your email and password to receive delivery jobs."
         missingRole={(me) => (
           <RoleApplication
             me={me}

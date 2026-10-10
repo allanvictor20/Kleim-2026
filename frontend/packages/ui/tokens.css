@@ -1,83 +1,106 @@
-/* Kleim design tokens — UI/UX Style Guide §4. Components must use these variables only. */
+/* Kleim design tokens — UI/UX Style Guide §4. Colours come from the logo: blue to sky, pink ribbon. */
 :root {
-  --page: #e9eef6;
-  --screen: #f6f8fc;
+  --page: #eef3fb;
+  --screen: #f8fafd;
   --card: #ffffff;
-  --ink: #0d1a33;
-  --muted: #536179;
-  --line: #dde4ef;
+  --ink: #0f1b33;
+  --muted: #5a6780;
+  --line: #e2e8f1;
   --chip: #eef2f8;
-  --btn: #0043d5; /* Blue 700: primary buttons (white text) */
-  --link: #0060f3; /* Blue 600: links, selection, focus ring */
-  --sky: #0a81fc; /* Sky 500: map route, icons */
-  --blue-soft: #e6f0ff;
-  --pink: #fc4b98; /* Pink 500: hearts, badges, urgency shapes (never text on white) */
-  --pink-text: #b8176a; /* Pink 700: pink words */
-  --pink-soft: #ffe6f1;
+  --btn: #0f5fe0; /* logo blue: primary buttons (white text) */
+  --on-btn: #ffffff;
+  --link: #0f5fe0; /* links, selection, focus ring */
+  --sky: #2aa3f7; /* logo sky: map route, icons */
+  --blue-soft: #e7f0ff;
+  --pink: #f6569c; /* logo pink: hearts, badges, urgency shapes (never text on white) */
+  --pink-text: #bf1d6b;
+  --pink-soft: #ffe8f2;
   --green: #157a4a;
   --green-soft: #e2f4ea;
   --amber: #7a4b00;
   --amber-soft: #fff1d6;
-  --dark: #0d1a33;
+  --dark: #0f1b33;
   --on-dark: #ffffff;
-  --side: #0a1224;
-  --side-2: #121c33;
-  --side-3: #22304d;
-  --grad: linear-gradient(120deg, #0043d5 0%, #0a81fc 60%, #8fe6fc 100%);
-  --grad-pink: linear-gradient(120deg, #da2f8a 0%, #fc4b98 60%, #fbd0e0 100%);
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 24px;
+  --side: #ffffff;
+  --side-2: #f3f6fb;
+  --side-3: #e7f0ff;
+  --grad: linear-gradient(120deg, #0f5fe0 0%, #2aa3f7 65%, #8fe0fb 100%);
+  --grad-pink: linear-gradient(120deg, #e83e8c 0%, #f6569c 60%, #fbb6d0 100%);
+  --hero: linear-gradient(115deg, #c9deff 0%, #dcd8ff 48%, #ffcfe3 100%);
+  --brand-grad: linear-gradient(118deg, #0b4fd1 0%, #1a7cf0 52%, #8a63e6 78%, #f6569c 100%);
+  --shadow-sm: 0 1px 2px rgba(15, 27, 51, 0.05);
+  --shadow-md: 0 6px 24px rgba(15, 27, 51, 0.08);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
+  --gutter: 18px;
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (min-width: 900px) {
+  :root {
+    --gutter: 32px;
+  }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #070d1a;
-    --screen: #0a1224;
-    --card: #121c33;
+    --page: #0a1122;
+    --screen: #0c1426;
+    --card: #131d33;
     --ink: #eef3fb;
     --muted: #9aa8bf;
-    --line: #22304d;
+    --line: #23304c;
     --chip: #1a2540;
-    --btn: #1f5bea;
-    --link: #6fa8ff;
-    --sky: #4fb3ff;
-    --blue-soft: #15264a;
-    --pink: #ff6aab;
-    --pink-text: #ff8cc0;
-    --pink-soft: #3d1430;
+    --btn: #2f7bf5;
+    --on-btn: #ffffff;
+    --link: #7db4ff;
+    --sky: #58baff;
+    --blue-soft: #16284d;
+    --pink: #ff6fae;
+    --pink-text: #ff8fc1;
+    --pink-soft: #3d1530;
     --green: #7fd8a6;
     --green-soft: #133a28;
     --amber: #ebc06a;
     --amber-soft: #3a2e17;
     --dark: #eef3fb;
-    --on-dark: #0a1224;
-    --side: #050a16;
-    --side-2: #0f1830;
+    --on-dark: #0c1426;
+    --side: #131d33;
+    --side-2: #1a2540;
+    --side-3: #16284d;
+    --hero: linear-gradient(115deg, #143066 0%, #2a2466 50%, #5a1c4a 100%);
+    --brand-grad: linear-gradient(118deg, #0a3fa8 0%, #1565cf 52%, #6f4fc4 78%, #d0417f 100%);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.4);
   }
 }
 :root[data-theme="dark"] {
-  --page: #070d1a;
-  --screen: #0a1224;
-  --card: #121c33;
+  --page: #0a1122;
+  --screen: #0c1426;
+  --card: #131d33;
   --ink: #eef3fb;
   --muted: #9aa8bf;
-  --line: #22304d;
+  --line: #23304c;
   --chip: #1a2540;
-  --btn: #1f5bea;
-  --link: #6fa8ff;
-  --sky: #4fb3ff;
-  --blue-soft: #15264a;
-  --pink: #ff6aab;
-  --pink-text: #ff8cc0;
-  --pink-soft: #3d1430;
+  --btn: #2f7bf5;
+  --on-btn: #ffffff;
+  --link: #7db4ff;
+  --sky: #58baff;
+  --blue-soft: #16284d;
+  --pink: #ff6fae;
+  --pink-text: #ff8fc1;
+  --pink-soft: #3d1530;
   --green: #7fd8a6;
   --green-soft: #133a28;
   --amber: #ebc06a;
   --amber-soft: #3a2e17;
   --dark: #eef3fb;
-  --on-dark: #0a1224;
-  --side: #050a16;
-  --side-2: #0f1830;
+  --on-dark: #0c1426;
+  --side: #131d33;
+  --side-2: #1a2540;
+  --side-3: #16284d;
+  --hero: linear-gradient(115deg, #143066 0%, #2a2466 50%, #5a1c4a 100%);
+  --brand-grad: linear-gradient(118deg, #0a3fa8 0%, #1565cf 52%, #6f4fc4 78%, #d0417f 100%);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.4);
 }

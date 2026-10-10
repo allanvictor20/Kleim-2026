@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Icon, type IconName } from "../icons";
+import { ThemeToggle } from "../theme";
 import { Brand, IconButton, type LinkLike } from "./basic";
 import { OfflineBanner } from "./feedback";
 
@@ -31,13 +32,62 @@ export function BottomNav({ items, path, link: L }: { items: NavItem[]; path: st
   );
 }
 
-/** Phone-first single column (customer, rider). */
-export function MobileShell({ children, nav }: { children: ReactNode; nav?: ReactNode }) {
+/** Wide screens: brand, the same items as the bottom navigation, and actions on the right. */
+export function TopNav({
+  items,
+  path,
+  link: L,
+  subtitle,
+  actions,
+}: {
+  items: NavItem[];
+  path: string;
+  link: LinkLike;
+  subtitle?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="k-topnav">
+      <div className="k-topnav-in">
+        <Brand subtitle={subtitle} as={L} />
+        <nav aria-label="Main">
+          {items.map((it) => (
+            <L key={it.to} to={it.to} aria-current={isCurrent(path, it) ? "page" : undefined}>
+              {it.label}
+              {it.dot ? <span className="k-dot" aria-label="new" /> : null}
+            </L>
+          ))}
+        </nav>
+        {actions ? <div className="k-row">{actions}</div> : null}
+      </div>
+    </header>
+  );
+}
+
+/**
+ * Customer and rider layout. Phones get one column with the bottom navigation; wide screens get
+ * the top navigation and a centred page (``narrow`` for forms and reading, full width for browsing).
+ */
+export function MobileShell({
+  children,
+  nav,
+  top,
+  narrow = true,
+  bleed = false,
+}: {
+  children: ReactNode;
+  nav?: ReactNode;
+  top?: ReactNode;
+  narrow?: boolean;
+  /** Full-width page that lays out its own sections (landing page). */
+  bleed?: boolean;
+}) {
   return (
     <div className="k-app">
       <OfflineBanner />
+      {top}
       <div className="k-mobile">
-        <main className="k-screen">{children}</main>
+        <main className={bleed ? "k-bleed" : `k-screen ${narrow ? "k-narrow" : ""}`}>{children}</main>
         {nav}
       </div>
     </div>
@@ -74,15 +124,12 @@ export function DesktopShell({
       <div className="k-desk">
         <aside className={`k-side ${open ? "k-open" : ""}`}>
           <div className="k-row k-between">
-            <span style={{ color: "#fff" }}>
-              <Brand subtitle={subtitle} as={L} />
-            </span>
+            <Brand subtitle={subtitle} as={L} />
             {open ? (
               <button
                 type="button"
                 className="k-icon-btn"
                 aria-label="Close menu"
-                style={{ background: "transparent", color: "#fff" }}
                 onClick={() => setOpen(false)}
               >
                 <Icon name="close" />
@@ -113,6 +160,7 @@ export function DesktopShell({
         </aside>
         <main className="k-content">
           <div className="k-row k-between" style={{ justifyContent: "flex-end" }}>
+            <ThemeToggle />
             {topRight}
           </div>
           {children}

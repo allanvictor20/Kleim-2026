@@ -1,4 +1,4 @@
-"""Phone OTP login, token issue/rotation and roles (AUTH-01..03, ADR-004)."""
+"""Email + password accounts (ADR-015), phone OTP, token issue/rotation and roles (AUTH-01..03)."""
 
 from __future__ import annotations
 
@@ -22,10 +22,12 @@ from app.core.events import bus
 from app.core.redis import get_redis
 from app.core.security import (
     create_access_token,
+    hash_password,
     hash_secret,
     new_refresh_token,
     numeric_code,
     token_digest,
+    verify_password,
     verify_secret,
 )
 from app.identity import repository
@@ -75,6 +77,88 @@ def normalise_phone(phone: str) -> str:
             "Enter the phone number in international format", phone="must look like +2567…"
         )
     return value
+
+
+# ------------------------------------------------------------------ email and password
+
+BAD_LOGIN = "That email and password don’t match. Check them and try again."
+
+
+async def register(
+    session: AsyncSession,
+    *,
+    full_name: str,
+    email: str,
+    phone: str,
+    password: str,
+    role: str,
+    client_ip: str,
+) -> TokenPair:
+    """Create an account. Everyone is a customer; seller and rider start pending (M1 rule)."""
+    await ratelimit.hit(f"register:ip:{client_ip}", 20, 60 * 60)
+    phone = normalise_phone(phone)
+    email = email.strip().lower()
+    if await repository.get_user_by_email(session, email):
+        raise validation_error("That email already has an account. Sign in instead.", email="already in use")
+    if await repository.phone_taken(session, phone):
+        raise validation_error(
+            "That phone number already has an account. Sign in instead.", phone="already in use"
+        )
+    roles = [UserRole(role="customer", status="approved")]
+    if role in SELF_SERVICE_ROLES:
+        roles.append(UserRole(role=role, status="pending"))
+    user = await repository.add_user(
+        session,
+        User(
+            phone=phone,
+            email=email,
+            password_hash=hash_password(password),
+            terms_accepted_at=now(),
+            status="active",
+            roles=roles,
+        ),
+    )
+    await bus.publish(
+        session, "user.registered", {"user_id": str(user.id), "phone": phone, "display_name": full_name}
+    )
+    if role in SELF_SERVICE_ROLES:
+        await bus.publish(session, "user.role_requested", {"user_id": str(user.id), "role": role})
+    tokens = await issue_tokens(user)
+    tokens.is_new_user = True
+    await commit(session)
+    return tokens
+
+
+async def login(session: AsyncSession, email: str, password: str, client_ip: str) -> TokenPair:
+    """Same answer for an unknown email and a wrong password, so accounts cannot be enumerated."""
+    email = email.strip().lower()
+    await ratelimit.hit(f"login:email:{email}", 10, 15 * 60)
+    await ratelimit.hit(f"login:ip:{client_ip}", 60, 15 * 60)
+    user = await repository.get_user_by_email(session, email)
+    if user is None or not user.password_hash or not verify_password(user.password_hash, password):
+        raise Unauthorized(BAD_LOGIN)
+    if user.status != "active":
+        raise Forbidden("This account is suspended. Contact Kleim support.")
+    await ratelimit.reset(f"login:email:{email}")
+    return await issue_tokens(user)
+
+
+async def change_password(session: AsyncSession, user_id: uuid.UUID, current: str | None, new: str) -> None:
+    """Accounts created by phone code have no password yet and may set one without the old one."""
+    user = await get_user(session, user_id)
+    if user.password_hash and not (current and verify_password(user.password_hash, current)):
+        raise validation_error("Your current password is not correct", current_password="does not match")
+    user.password_hash = hash_password(new)
+    await record_audit(session, user_id, "user.password_changed", "user", user_id, None, None)
+    await commit(session)
+
+
+async def update_phone(session: AsyncSession, user_id: uuid.UUID, phone: str) -> None:
+    user = await get_user(session, user_id)
+    phone = normalise_phone(phone)
+    if await repository.phone_taken(session, phone, user_id):
+        raise validation_error("That phone number is used by another account", phone="already in use")
+    user.phone = phone
 
 
 # ------------------------------------------------------------------ OTP

@@ -23,17 +23,28 @@ export function HomeScreen() {
     <>
       <div className="k-row k-between">
         <AddressSelector />
-        <HomeHeaderActions />
+        <div className="k-only-mobile">
+          <HomeHeaderActions />
+        </div>
       </div>
-      <h1 className="k-display">What are you dressing for?</h1>
-      <SearchBox value={q} onChange={setQ} onSubmit={(v) => navigate(`/search?q=${encodeURIComponent(v)}`)} />
-      <ChipRow label="Occasions">
-        {OCCASIONS.map((o) => (
-          <Chip key={o.key} onClick={() => navigate(`/search?occasion=${o.key}`)}>
-            {o.label}
-          </Chip>
-        ))}
-      </ChipRow>
+      <div className="k-hero">
+        <h1 className="k-display">What are you dressing for?</h1>
+        <p className="k-muted k-only-desk">
+          Outfits from Kampala boutiques, delivered the same day. Try them on at your door.
+        </p>
+        <SearchBox
+          value={q}
+          onChange={setQ}
+          onSubmit={(v) => navigate(`/search?q=${encodeURIComponent(v)}`)}
+        />
+        <ChipRow label="Occasions">
+          {OCCASIONS.map((o) => (
+            <Chip key={o.key} onClick={() => navigate(`/search?occasion=${o.key}`)}>
+              {o.label}
+            </Chip>
+          ))}
+        </ChipRow>
+      </div>
       <HomeExtras />
       <QuizPrompt />
       <Section
@@ -70,10 +81,8 @@ export function HomeScreen() {
               to={`/s/${s.id}`}
               style={{ color: "inherit", textDecoration: "none", flexShrink: 0 }}
             >
-              <Card className="k-stack" as="article">
-                <span className="k-strong" style={{ minWidth: 150 }}>
-                  {s.name}
-                </span>
+              <Card className="k-stack k-store-card" as="article">
+                <span className="k-strong">{s.name}</span>
                 <span className="k-row" style={{ gap: 6 }}>
                   <Tag tone={s.is_open ? "green" : "neutral"}>{s.is_open ? "Open" : "Closed"}</Tag>
                   {s.distance_km != null ? (

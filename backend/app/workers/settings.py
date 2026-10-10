@@ -5,6 +5,8 @@ Jobs live in ``app.workers.jobs``; each opens its own database session and calls
 
 from __future__ import annotations
 
+import asyncio
+import sys
 from typing import Any
 
 from arq.connections import RedisSettings
@@ -13,6 +15,10 @@ from app import wiring
 from app.core.config import settings
 from app.core.logging import configure_logging
 from app.workers import jobs
+
+# psycopg's async mode cannot use the Proactor loop that Windows picks by default.
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 
 async def startup(ctx: dict[str, Any]) -> None:

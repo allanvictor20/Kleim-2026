@@ -79,104 +79,94 @@ export function ProductScreen() {
           onClick={() => (status === "authenticated" ? fav.toggle("product", p.id) : navigate("/profile"))}
         />
       </div>
-      <div className="k-hscroll" aria-label="Photos">
-        {(p.images ?? []).map((img) => (
-          <img
-            key={img.id}
-            src={img.url}
-            alt={img.alt_text ?? p.name}
-            style={{
-              width: "86%",
-              maxWidth: 420,
-              aspectRatio: "4 / 5",
-              objectFit: "cover",
-              borderRadius: 16,
-              flexShrink: 0,
-            }}
-          />
-        ))}
-      </div>
-      <div className="k-stack" style={{ gap: 6 }}>
-        <Link
-          to={`/s/${p.store.id}`}
-          className="k-row k-small"
-          style={{ color: "var(--muted)", textDecoration: "none" }}
-        >
-          {p.store.name}
-          {p.reliability_score != null && p.reliability_score >= 85 ? (
-            <Tag tone="blue">Reliable store</Tag>
-          ) : null}
-          {p.distance_km != null ? <span>· {formatKm(p.distance_km)}</span> : null}
-        </Link>
-        <h1 className="k-display" style={{ fontSize: 24 }}>
-          {p.name}
-        </h1>
-        <span className="k-money" style={{ fontSize: 19 }}>
-          {formatUGX(selected?.price ?? p.price)}
-        </span>
-        {(p.reasons ?? []).length ? (
-          <span className="k-row" style={{ gap: 4, flexWrap: "wrap" }}>
-            {(p.reasons ?? []).map((r) => (
-              <Tag key={r} tone="pink">
-                {r}
-              </Tag>
-            ))}
-          </span>
-        ) : null}
-      </div>
-      <div className="k-card k-row" style={{ gap: 10 }}>
-        <span className="k-strong">{p.arrives?.startsWith("today") ? "Arrives today" : "Delivery"}</span>
-        <span className="k-small k-muted">
-          {p.arrives_by
-            ? `by ${formatTime(p.arrives_by)}`
-            : p.arrives
-              ? p.arrives
-              : "Same-day where the store is open"}
-          {" · Try it at the door"}
-        </span>
-      </div>
-      {colours.length > 1 || colours[0] !== undefined ? (
-        <div className="k-stack" style={{ gap: 8 }}>
-          <span className="k-label">
-            Colour: <span style={{ textTransform: "capitalize", fontWeight: 500 }}>{colour}</span>
-          </span>
-          <ColourSwatches
-            colours={colours}
-            value={colour}
-            onChange={(c) => {
-              setColour(c);
-              setSize(null);
-            }}
-          />
+      <div className="k-pdp">
+        <div className="k-gallery" aria-label="Photos">
+          {(p.images ?? []).map((img) => (
+            <img key={img.id} src={img.url} alt={img.alt_text ?? p.name} />
+          ))}
         </div>
-      ) : null}
-      <div className="k-stack" style={{ gap: 8 }}>
-        <span className="k-label">Size</span>
-        <SizeSelector
-          options={sizesForColour.map((v) => ({ size: v.size, available: v.available > 0 }))}
-          value={size}
-          onChange={setSize}
-        />
-        {stockMessage ? <Tag tone={stockMessage.tone}>{stockMessage.text}</Tag> : null}
-      </div>
-      {p.description ? <p className="k-muted">{p.description}</p> : null}
-      <div className="k-row" style={{ flexWrap: "wrap", gap: 6 }}>
-        {(p.occasion_tags ?? []).map((t) => (
-          <Link
-            key={t}
-            to={`/search?occasion=${t}`}
-            className="k-tag k-blue"
-            style={{ textDecoration: "none" }}
-          >
-            {OCCASIONS.find((o) => o.key === t)?.label ?? t}
-          </Link>
-        ))}
-        {(p.style_tags ?? []).map((t) => (
-          <Tag key={t}>{t.replace("-", " ")}</Tag>
-        ))}
-      </div>
-      <div className="k-sticky-bar">
-        <AddToBag product={p} variant={selected} />
+        <div className="k-pdp-info">
+          <div className="k-stack" style={{ gap: 6 }}>
+            <Link
+              to={`/s/${p.store.id}`}
+              className="k-row k-small"
+              style={{ color: "var(--muted)", textDecoration: "none" }}
+            >
+              {p.store.name}
+              {p.reliability_score != null && p.reliability_score >= 85 ? (
+                <Tag tone="blue">Reliable store</Tag>
+              ) : null}
+              {p.distance_km != null ? <span>· {formatKm(p.distance_km)}</span> : null}
+            </Link>
+            <h1 className="k-display" style={{ fontSize: 24 }}>
+              {p.name}
+            </h1>
+            <span className="k-money" style={{ fontSize: 19 }}>
+              {formatUGX(selected?.price ?? p.price)}
+            </span>
+            {(p.reasons ?? []).length ? (
+              <span className="k-row" style={{ gap: 4, flexWrap: "wrap" }}>
+                {(p.reasons ?? []).map((r) => (
+                  <Tag key={r}>{r}</Tag>
+                ))}
+              </span>
+            ) : null}
+          </div>
+          <div className="k-card k-row" style={{ gap: 10 }}>
+            <span className="k-strong">{p.arrives?.startsWith("today") ? "Arrives today" : "Delivery"}</span>
+            <span className="k-small k-muted">
+              {p.arrives_by
+                ? `by ${formatTime(p.arrives_by)}`
+                : p.arrives
+                  ? p.arrives
+                  : "Same-day where the store is open"}
+              {" · Try it at the door"}
+            </span>
+          </div>
+          {colours.length > 1 || colours[0] !== undefined ? (
+            <div className="k-stack" style={{ gap: 8 }}>
+              <span className="k-label">
+                Colour: <span style={{ textTransform: "capitalize", fontWeight: 500 }}>{colour}</span>
+              </span>
+              <ColourSwatches
+                colours={colours}
+                value={colour}
+                onChange={(c) => {
+                  setColour(c);
+                  setSize(null);
+                }}
+              />
+            </div>
+          ) : null}
+          <div className="k-stack" style={{ gap: 8 }}>
+            <span className="k-label">Size</span>
+            <SizeSelector
+              options={sizesForColour.map((v) => ({ size: v.size, available: v.available > 0 }))}
+              value={size}
+              onChange={setSize}
+            />
+            {stockMessage ? <Tag tone={stockMessage.tone}>{stockMessage.text}</Tag> : null}
+          </div>
+          {p.description ? <p className="k-muted">{p.description}</p> : null}
+          <div className="k-row" style={{ flexWrap: "wrap", gap: 6 }}>
+            {(p.occasion_tags ?? []).map((t) => (
+              <Link
+                key={t}
+                to={`/search?occasion=${t}`}
+                className="k-tag k-blue"
+                style={{ textDecoration: "none" }}
+              >
+                {OCCASIONS.find((o) => o.key === t)?.label ?? t}
+              </Link>
+            ))}
+            {(p.style_tags ?? []).map((t) => (
+              <Tag key={t}>{t.replace("-", " ")}</Tag>
+            ))}
+          </div>
+          <div className="k-sticky-bar">
+            <AddToBag product={p} variant={selected} />
+          </div>
+        </div>
       </div>
     </>
   );

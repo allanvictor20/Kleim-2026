@@ -3,7 +3,7 @@
 | Folder | Contents | Status |
 | --- | --- | --- |
 | `sdd/` | Software Design Description v1.1, Implementation Plan v1.0, Database Design and ERD, Developer Guide | Baseline |
-| `api/` | `openapi.yaml` (contract, M1–M5 complete) and API Specification | Living; update before each module (gate G1) |
+| `api/` | `openapi.yaml` (contract, generated from code, M1–M11 plus accounts) and API Specification | Living; update before each module (gate G1) |
 | `design/` | UI/UX Style Guide, `brand/` (logo and icon set), brand sheet, colour palette, ERD images, reference screens, interactive prototype (open the HTML in a browser) | Baseline |
 | `adr/` | Architecture Decision Records (one Markdown file each) plus Word compilation | Living; add a new ADR for each significant decision |
 | `ops/` | Operations Runbook (`runbook.md` is the working copy) | Living |

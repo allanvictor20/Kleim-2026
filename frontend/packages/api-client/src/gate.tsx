@@ -1,10 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, EmptyState, MobileShell, PhoneLogin, SkeletonList } from "@kleim/ui";
+import { AuthLayout, Button, EmptyState, MobileShell, SignInForm, SkeletonList } from "@kleim/ui";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useAuthStore } from "./auth-store";
 import { ApiError, request } from "./client";
-import { hasRole, logout, requestOtp, useMe, verifyOtp, type Me } from "./session";
+import { HOME_URL, hasRole, login, logout, useMe, type Me } from "./session";
 
 /**
  * Shows the phone login when there is no session, then checks the role. ``missingRole`` renders
@@ -32,22 +32,24 @@ export function AuthGate({
   const qc = useQueryClient();
   const wrap = (node: ReactNode) => (shell ? <MobileShell>{node}</MobileShell> : <>{node}</>);
 
+  const roles = role === undefined ? [] : Array.isArray(role) ? role : [role];
   if (status === "unknown") return wrap(<SkeletonList rows={3} />);
   if (status === "anonymous") {
-    return wrap(
-      <PhoneLogin
+    const applyRole = roles.find((r) => r === "seller" || r === "rider");
+    const form = (
+      <SignInForm
         title={title}
         subtitle={subtitle}
-        onRequest={requestOtp}
-        onVerify={async (phone, code) => {
-          await verifyOtp(phone, code);
+        registerHref={`${HOME_URL}/register${applyRole ? `?role=${applyRole}` : ""}`}
+        onSubmit={async (email, password) => {
+          await login(email, password);
           await qc.invalidateQueries({ queryKey: ["me"] });
         }}
-      />,
+      />
     );
+    return shell ? <AuthLayout homeHref={HOME_URL}>{form}</AuthLayout> : form;
   }
   if (me.isLoading || !me.data) return wrap(<SkeletonList rows={3} />);
-  const roles = role === undefined ? [] : Array.isArray(role) ? role : [role];
   if (roles.length && !roles.some((r) => hasRole(me.data, r, !allowPending))) {
     return wrap(missingRole ? missingRole(me.data) : <NoAccess />);
   }

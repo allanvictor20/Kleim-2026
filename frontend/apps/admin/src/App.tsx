@@ -14,7 +14,7 @@ function Shell({ children }: { children: ReactNode }) {
       path={pathname}
       link={Link}
       subtitle="Operations"
-      footer={me.data ? <span>{me.data.phone}</span> : undefined}
+      footer={me.data ? <span>{me.data.email ?? me.data.phone}</span> : undefined}
     >
       {children}
     </DesktopShell>
@@ -27,7 +27,7 @@ export function App() {
       <AuthGate
         role={["admin", "support", "finance"]}
         title="Kleim operations"
-        subtitle="Staff sign in with their work phone number."
+        subtitle="Staff sign in with their work email and password."
       >
         <Shell>
           <Routes>

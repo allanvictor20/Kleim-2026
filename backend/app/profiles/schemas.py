@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, EmailStr, Field
@@ -24,6 +25,8 @@ class MeOut(BaseModel):
     id: uuid.UUID
     phone: str
     email: str | None
+    has_password: bool = False
+    created_at: datetime | None = None
     roles: list[RoleOut]
     profile: ProfileOut
 
@@ -31,6 +34,7 @@ class MeOut(BaseModel):
 class ProfileUpdate(RequestModel):
     display_name: str | None = Field(default=None, max_length=60)
     email: EmailStr | None = None
+    phone: str | None = Field(default=None, min_length=9, max_length=20)
     usual_size: str | None = Field(default=None, max_length=8)
     preferred_styles: list[str] | None = Field(default=None, max_length=12)
     preferred_colours: list[str] | None = Field(default=None, max_length=12)

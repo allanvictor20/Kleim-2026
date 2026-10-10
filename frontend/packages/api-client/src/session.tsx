@@ -31,6 +31,28 @@ export async function verifyOtp(phone: string, code: string): Promise<{ is_new_u
   return data ?? {};
 }
 
+export async function login(email: string, password: string): Promise<void> {
+  const data = await call(api.POST("/auth/login", { body: { email, password } }));
+  if (data?.access_token) useAuthStore.getState().setToken(data.access_token);
+}
+
+export interface RegisterInput {
+  full_name: string;
+  email: string;
+  phone: string;
+  password: string;
+  role: "customer" | "seller" | "rider";
+}
+
+export async function register(input: RegisterInput): Promise<void> {
+  const data = await call(api.POST("/auth/register", { body: { ...input, accept_terms: true } }));
+  if (data?.access_token) useAuthStore.getState().setToken(data.access_token);
+}
+
+/** Where sign-up lives: the landing page in the customer app. */
+export const HOME_URL: string =
+  (import.meta as { env?: Record<string, string> }).env?.VITE_HOME_URL ?? "http://localhost:5173";
+
 export async function logout(): Promise<void> {
   try {
     await request("/auth/logout", { method: "POST", body: "{}" });

@@ -28,9 +28,9 @@ export function ProductGrid({
 
   if (loading) {
     return (
-      <div className={rail ? "k-hscroll" : "k-grid2"}>
-        {Array.from({ length: rail ? 3 : 4 }, (_, i) => (
-          <div key={i} style={rail ? { width: 148, flexShrink: 0 } : undefined}>
+      <div className={rail ? "k-hscroll" : "k-pgrid"}>
+        {Array.from({ length: rail ? 4 : 10 }, (_, i) => (
+          <div key={i} className={rail ? "k-rail" : undefined} style={rail ? { flexShrink: 0 } : undefined}>
             <ProductCardSkeleton />
           </div>
         ))}
@@ -39,7 +39,7 @@ export function ProductGrid({
   }
   return (
     <>
-      <div className={rail ? "k-hscroll" : "k-grid2"}>
+      <div className={rail ? "k-hscroll" : "k-pgrid"}>
         {items.map((p, i) => (
           <div key={p.id} onClickCapture={() => logClick(p.id, i, context)}>
             <ProductCard

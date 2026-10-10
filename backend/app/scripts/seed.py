@@ -13,6 +13,7 @@ import asyncio
 import random
 import sys
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
@@ -21,14 +22,24 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import models_registry  # noqa: F401
 from app.catalog.models import Category, Product, ProductImage, ProductVariant
 from app.core.clock import now
+from app.core.config import settings
 from app.core.db import sessionmaker
 from app.core.geo import point_wkt, polygon_wkt
+from app.core.security import hash_password
 from app.identity.models import User, UserRole
 from app.profiles.models import CustomerProfile
 
 HOURS = {
     **{d: {"open": "09:00", "close": "20:00"} for d in ("mon", "tue", "wed", "thu", "fri", "sat")},
     "sun": {"open": "11:00", "close": "18:00"},
+}
+
+DEMO_PASSWORD = "Kleim1234"  # development only
+DEMO_EMAILS = {
+    "+256700000001": "customer@kleim.app",
+    "+256700000002": "seller@kleim.app",
+    "+256700000003": "rider@kleim.app",
+    "+256700000009": "admin@kleim.app",
 }
 
 ACCOUNTS: list[tuple[str, list[tuple[str, str]], str]] = [
@@ -292,6 +303,11 @@ async def ensure_user(session: AsyncSession, phone: str, roles: list[tuple[str, 
                 preferred_colours=["blue"],
             )
         )
+    # Demo sign-in (ADR-015): every seed account gets an email and the shared development password.
+    if not user.email:
+        user.email = DEMO_EMAILS.get(phone, f"user{phone[-4:]}@kleim.app")
+    if not user.password_hash:
+        user.password_hash = hash_password(DEMO_PASSWORD)
     return user
 
 
@@ -328,6 +344,41 @@ async def seed_customer_addresses(session: AsyncSession, user: User) -> None:
     profile = await session.get(CustomerProfile, user.id)
     if profile:
         profile.default_address_id = hostel.id
+
+
+# Unsplash photo ids per product (main photo, second photo), so the demo catalogue looks like clothes.
+PHOTOS: dict[str, tuple[str, str]] = {
+    "Kitenge wrap dress": ("1572804013309-59a88b7e92f1", "1550614000-4895a10e1bfd"),
+    "Satin slip midi dress": ("1612336307429-8a898d10e223", "1595777457583-95e059d581b8"),
+    "Pleated chiffon blouse": ("1434389677669-e08b4cac3105", "1490481651871-ab68de25d43d"),
+    "Ankara clutch bag": ("1584917865442-de89df76afd3", "1483985988355-763728e1935b"),
+    "Oversized graphic tee": ("1576566588028-4147f3842f27", "1562157873-818bc0726f68"),
+    "Straight-leg denim": ("1541099649105-f69ad21f3246", "1473966968600-fa801b869a1a"),
+    "Linen camp shirt": ("1521572163474-6864f9cf17ab", "1564584217132-2271feaeb3c5"),
+    "Cargo trousers": ("1473966968600-fa801b869a1a", "1560769629-975ec94e6a86"),
+    "Tailored navy suit": ("1594938298603-c8148c4dae35", "1617137968427-85924c800a22"),
+    "Pencil skirt": ("1550614000-4895a10e1bfd", "1485968579580-b6d095142e6e"),
+    "Silk tie set": ("1602810318383-e386cc2a3ccf", "1594938298603-c8148c4dae35"),
+    "Graduation gown dress": ("1595777457583-95e059d581b8", "1612336307429-8a898d10e223"),
+    "Gomesi with sash": ("1509631179647-0177331693ae", "1515886657613-9f3515b0c78f"),
+    "Embroidered kanzu": ("1617137968427-85924c800a22", "1602810318383-e386cc2a3ccf"),
+    "Beaded statement necklace": ("1535632066927-ab7c9ab60908", "1529139574466-a303027c1d8b"),
+    "Draped evening gown": ("1583391733956-3750e0ff4e8b", "1496747611176-843222e1e57c"),
+    "Vintage denim jacket": ("1591047139829-d91aecb6caea", "1551028719-00167b16eac5"),
+    "Floral sundress": ("1496747611176-843222e1e57c", "1572804013309-59a88b7e92f1"),
+    "Leather loafers": ("1614252235316-8c857d38b5f4", "1560769629-975ec94e6a86"),
+    "Block heel sandals": ("1543163521-1bf539c55dd2", "1483985988355-763728e1935b"),
+}
+
+
+def photo_url(name: str, n: int, fallback_seed: str) -> str:
+    ids = PHOTOS.get(name)
+    if ids is None:
+        return f"https://picsum.photos/seed/{fallback_seed}/600/750"
+    # A copy in <upload_dir>/seed/ is served by the API itself, so the demo works on a slow connection.
+    if (Path(settings.upload_dir) / "seed" / f"{ids[n]}.jpg").is_file():
+        return f"/uploads/seed/{ids[n]}.jpg"
+    return f"https://images.unsplash.com/photo-{ids[n]}?w=600&h=750&fit=crop&q=75&auto=format"
 
 
 async def seed_catalog(session: AsyncSession, users: dict[str, User]) -> None:
@@ -378,7 +429,7 @@ async def seed_catalog(session: AsyncSession, users: dict[str, User]) -> None:
                 },
                 images=[
                     ProductImage(
-                        url=f"https://picsum.photos/seed/kleim-{i}-{n}/600/750",
+                        url=photo_url(name, n, f"kleim-{i}-{n}"),
                         sort_order=n,
                         alt_text=f"{name}, photo {n + 1}",
                     )
@@ -516,8 +567,8 @@ async def main(perf: int) -> None:
             await seed_perf(session, perf)
         await session.commit()
     print(
-        "Seed complete. Sign in with +256700000001 (customer), +256700000002 (seller), "
-        "+256700000003 (rider) or +256700000009 (admin); OTP codes appear in the API logs."
+        "Seed complete. Sign in with customer@kleim.app, seller@kleim.app, rider@kleim.app or "
+        f"admin@kleim.app; password {DEMO_PASSWORD}."
     )
 
 

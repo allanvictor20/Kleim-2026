@@ -79,9 +79,7 @@ export function ProductCard({
           {product.reasons && product.reasons.length > 0 ? (
             <span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
               {product.reasons.slice(0, 3).map((r) => (
-                <Tag key={r} tone="pink">
-                  {r}
-                </Tag>
+                <Tag key={r}>{r}</Tag>
               ))}
             </span>
           ) : null}

@@ -50,6 +50,8 @@ async def me(session: AsyncSession, user_id: uuid.UUID) -> MeOut:
         id=user.id,
         phone=user.phone,
         email=user.email,
+        has_password=bool(user.password_hash),
+        created_at=user.created_at,
         roles=[RoleOut(role=r.role, status=r.status) for r in sorted(user.roles, key=lambda r: r.role)],
         profile=ProfileOut(
             display_name=profile.display_name,
@@ -69,6 +71,8 @@ async def update_me(session: AsyncSession, user_id: uuid.UUID, body: ProfileUpda
     data = body.model_dump(exclude_unset=True)
     if "email" in data:
         await identity.update_email(session, user_id, str(body.email) if body.email else None)
+    if data.get("phone"):
+        await identity.update_phone(session, user_id, data["phone"])
     if data.get("default_address_id"):
         await get_owned(session, user_id, data["default_address_id"])
     for key in ("display_name", "usual_size", "default_address_id"):
@@ -106,7 +110,9 @@ async def save_style_quiz(
 
 
 async def on_user_registered(session: AsyncSession, event: Any) -> None:
-    await ensure_profile(session, uuid.UUID(event.payload["user_id"]))
+    profile = await ensure_profile(session, uuid.UUID(event.payload["user_id"]))
+    if event.payload.get("display_name") and not profile.display_name:
+        profile.display_name = event.payload["display_name"]
 
 
 async def on_address_created(session: AsyncSession, event: Any) -> None:

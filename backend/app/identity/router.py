@@ -5,7 +5,17 @@ from app.core.config import settings
 from app.core.db import get_session
 from app.identity import service
 from app.identity.deps import get_current_user
-from app.identity.schemas import OtpRequest, OtpVerify, RefreshRequest, RoleOut, RoleRequest, TokenPairOut
+from app.identity.schemas import (
+    LoginRequest,
+    OtpRequest,
+    OtpVerify,
+    PasswordChange,
+    RefreshRequest,
+    RegisterRequest,
+    RoleOut,
+    RoleRequest,
+    TokenPairOut,
+)
 from app.identity.service import CurrentUser, TokenPair
 
 router = APIRouter(tags=["Auth"])
@@ -32,6 +42,53 @@ def _client_ip(request: Request) -> str:
         if forwarded
         else (request.client.host if request.client else "unknown")
     )
+
+
+@router.post(
+    "/auth/register",
+    response_model=TokenPairOut,
+    status_code=201,
+    summary="Create an account with email, phone and password",
+)
+async def register(
+    body: RegisterRequest,
+    request: Request,
+    response: Response,
+    session: AsyncSession = Depends(get_session),
+) -> TokenPair:
+    tokens = await service.register(
+        session,
+        full_name=body.full_name,
+        email=str(body.email),
+        phone=body.phone,
+        password=body.password,
+        role=body.role,
+        client_ip=_client_ip(request),
+    )
+    _set_refresh_cookie(response, tokens)
+    return tokens
+
+
+@router.post("/auth/login", response_model=TokenPairOut, summary="Sign in with email and password")
+async def login(
+    body: LoginRequest,
+    request: Request,
+    response: Response,
+    session: AsyncSession = Depends(get_session),
+) -> TokenPair:
+    tokens = await service.login(session, str(body.email), body.password, _client_ip(request))
+    _set_refresh_cookie(response, tokens)
+    return tokens
+
+
+@router.post("/me/password", status_code=204, tags=["Me"], summary="Set or change the password")
+async def change_password(
+    body: PasswordChange,
+    user: CurrentUser = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    await service.change_password(session, user.id, body.current_password, body.new_password)
+    return Response(status_code=204)
 
 
 @router.post("/auth/otp/request", status_code=202, summary="Send a one-time code by SMS")

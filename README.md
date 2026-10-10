@@ -69,16 +69,18 @@ cd frontend && pnpm install && pnpm dev   # starts all four frontend apps (after
 | Admin console | http://localhost:5176 |
 | Mail and SMS catcher (dev) | http://localhost:8025 |
 
-In development, OTP codes are not sent by SMS. They appear in the API logs (`docker compose logs -f api`) and in the dev catcher.
+Open http://localhost:5173: the landing page is where shoppers, sellers and riders all start and register. People sign in with email and password ([ADR-015](docs/adr/015-email-password-accounts.md)); the phone number on the account is used for mobile-money prompts and rider calls.
 
 ### Seed accounts
 
-| Role | Phone | Notes |
-| --- | --- | --- |
-| Customer | +256700000001 | Has two saved addresses |
-| Seller | +256700000002 | Owns Bella Boutique (approved) |
-| Rider | +256700000003 | Approved, starts offline |
-| Admin | +256700000009 | Full admin role |
+All seed accounts use the development password `Kleim1234`.
+
+| Role | Email | Phone | Notes |
+| --- | --- | --- | --- |
+| Customer | customer@kleim.app | +256700000001 | Has two saved addresses |
+| Seller | seller@kleim.app | +256700000002 | Owns Bella Boutique (approved) |
+| Rider | rider@kleim.app | +256700000003 | Approved, starts offline |
+| Admin | admin@kleim.app | +256700000009 | Full admin role |
 
 ## Everyday commands
 

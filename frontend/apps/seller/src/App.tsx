@@ -72,7 +72,7 @@ export function App() {
         role="seller"
         allowPending
         title="Sell on Kleim"
-        subtitle="Sign in with the phone number for your boutique."
+        subtitle="Sign in with your email and password to manage your boutique."
         missingRole={(me) => (
           <RoleApplication
             me={me}
