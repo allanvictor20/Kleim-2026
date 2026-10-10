@@ -176,33 +176,39 @@ export function Brand({
   subtitle,
   href = "/",
   as: LinkComp,
+  wordmark = true,
 }: {
   subtitle?: string;
   href?: string;
   as?: LinkLike;
+  /** Show the word “Kleim” beside the logo. Signed-in headers show the logo alone. */
+  wordmark?: boolean;
 }) {
   const inner = (
     <>
       <Logo />
-      <span>
-        Kleim
-        {subtitle ? (
-          <span
-            className="k-caption"
-            style={{ display: "block", fontWeight: 500, opacity: 0.75, letterSpacing: 0 }}
-          >
-            {subtitle}
-          </span>
-        ) : null}
-      </span>
+      {wordmark || subtitle ? (
+        <span>
+          {wordmark ? "Kleim" : null}
+          {subtitle ? (
+            <span
+              className="k-caption"
+              style={{ display: "block", fontWeight: 500, opacity: 0.75, letterSpacing: 0 }}
+            >
+              {subtitle}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
     </>
   );
+  const label = wordmark ? undefined : "Kleim";
   return LinkComp ? (
-    <LinkComp to={href} className="k-brand">
+    <LinkComp to={href} className="k-brand" aria-label={label}>
       {inner}
     </LinkComp>
   ) : (
-    <a href={href} className="k-brand">
+    <a href={href} className="k-brand" aria-label={label}>
       {inner}
     </a>
   );

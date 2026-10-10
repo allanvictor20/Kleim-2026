@@ -25,7 +25,16 @@ function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   return (
     <MobileShell
-      top={<TopNav items={NAV} path={pathname} link={Link} subtitle="Rider" actions={<ThemeToggle />} />}
+      top={
+        <TopNav
+          items={NAV}
+          path={pathname}
+          link={Link}
+          subtitle="Rider"
+          actions={<ThemeToggle />}
+          wordmark={false}
+        />
+      }
       nav={<BottomNav items={NAV} path={pathname} link={Link} />}
     >
       {children}

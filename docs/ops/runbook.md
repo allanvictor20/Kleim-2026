@@ -138,13 +138,13 @@ Post a team update every 30 minutes for SEV1 and every hour for SEV2 until resol
 
 ### 5.3 SMS not delivering (SEV2)
 
-**Signs:** OTP complaints; sellers missing new-order alerts; provider delivery reports failing; low SMS balance alert.
+**Signs:** sellers missing new-order alerts; provider delivery reports failing; low SMS balance alert.
 
 **Act:**
 
 1. Top up the SMS balance if low.
 2. If the provider is down, sellers will not receive alerts: the operator calls each seller with a pending order from the exceptions queue.
-3. Customers who cannot log in can be helped only after identity is confirmed by phone call; never read an OTP to anyone.
+3. Sign-in is by email and password and does not depend on SMS. Handover codes still go out by SMS; reissue them from the ops console only after confirming identity by phone call (§6.4).
 
 ### 5.4 Maps or geocoding failing (SEV3)
 

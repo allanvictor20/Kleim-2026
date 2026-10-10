@@ -28,7 +28,7 @@ class SmsProvider(Protocol):
 
 @dataclass
 class ConsoleSms:
-    """Logs messages (OTP codes appear in API logs) and copies them to Mailpit when reachable."""
+    """Logs messages (they appear in API logs) and copies them to Mailpit when reachable."""
 
     outbox: list[tuple[str, str]] = field(default_factory=list)
     mailpit: bool = True

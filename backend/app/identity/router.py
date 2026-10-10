@@ -7,8 +7,6 @@ from app.identity import service
 from app.identity.deps import get_current_user
 from app.identity.schemas import (
     LoginRequest,
-    OtpRequest,
-    OtpVerify,
     PasswordChange,
     RefreshRequest,
     RegisterRequest,
@@ -89,25 +87,6 @@ async def change_password(
 ) -> Response:
     await service.change_password(session, user.id, body.current_password, body.new_password)
     return Response(status_code=204)
-
-
-@router.post("/auth/otp/request", status_code=202, summary="Send a one-time code by SMS")
-async def request_otp(
-    body: OtpRequest, request: Request, session: AsyncSession = Depends(get_session)
-) -> dict[str, str]:
-    await service.request_otp(session, body.phone, _client_ip(request))
-    return {"status": "sent"}
-
-
-@router.post(
-    "/auth/otp/verify", response_model=TokenPairOut, summary="Verify the code; registers on first login"
-)
-async def verify_otp(
-    body: OtpVerify, response: Response, session: AsyncSession = Depends(get_session)
-) -> TokenPair:
-    tokens = await service.verify_otp(session, body.phone, body.code)
-    _set_refresh_cookie(response, tokens)
-    return tokens
 
 
 @router.post(

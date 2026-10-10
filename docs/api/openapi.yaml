@@ -94,59 +94,6 @@ paths:
           content: *id001
       security:
       - HTTPBearer: []
-  /auth/otp/request:
-    post:
-      tags:
-      - Auth
-      summary: Send a one-time code by SMS
-      operationId: request_otp
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OtpRequest'
-        required: true
-      responses:
-        '202':
-          description: Successful Response
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-                title: Response Request Otp
-        '422':
-          description: VALIDATION_ERROR or a business rule (see code)
-          content: *id001
-        4XX:
-          description: Error (SDD §15.1 shape)
-          content: *id001
-  /auth/otp/verify:
-    post:
-      tags:
-      - Auth
-      summary: Verify the code; registers on first login
-      operationId: verify_otp
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/OtpVerify'
-        required: true
-      responses:
-        '200':
-          description: Successful Response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenPairOut'
-        '422':
-          description: VALIDATION_ERROR or a business rule (see code)
-          content: *id001
-        4XX:
-          description: Error (SDD §15.1 shape)
-          content: *id001
   /auth/refresh:
     post:
       tags:
@@ -5699,37 +5646,6 @@ components:
       required:
       - items
       title: OrderPage
-    OtpRequest:
-      properties:
-        phone:
-          type: string
-          maxLength: 20
-          minLength: 9
-          title: Phone
-          examples:
-          - '+256700000000'
-      additionalProperties: false
-      type: object
-      required:
-      - phone
-      title: OtpRequest
-    OtpVerify:
-      properties:
-        phone:
-          type: string
-          maxLength: 20
-          minLength: 9
-          title: Phone
-        code:
-          type: string
-          pattern: ^[0-9]{6}$
-          title: Code
-      additionalProperties: false
-      type: object
-      required:
-      - phone
-      - code
-      title: OtpVerify
     PasswordChange:
       properties:
         current_password:

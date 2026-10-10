@@ -85,12 +85,6 @@ async def prune_rider_locations(ctx: dict[str, Any]) -> int:
     return await with_session(prune_locations)
 
 
-async def prune_otp_codes(ctx: dict[str, Any]) -> int:
-    from app.identity.service import prune_otps
-
-    return await with_session(prune_otps)
-
-
 # ------------------------------------------------------------------ M9 ledger and payouts
 
 
@@ -148,7 +142,6 @@ FUNCTIONS: list[Job] = [
     send_notification,
     remind_sellers,
     prune_rider_locations,
-    prune_otp_codes,
     weekly_payout_batch,
     ledger_balance_check,
     stock_confirmation_reminders,
@@ -163,7 +156,6 @@ CRON_JOBS: list[CronJob] = [
     cron(expire_rider_offers, second=set(range(0, 60, 5)), run_at_startup=False),
     cron(remind_sellers, second={20, 50}, run_at_startup=False),
     cron(prune_rider_locations, hour={0}, minute={30}, run_at_startup=False),  # 03:30 EAT
-    cron(prune_otp_codes, hour={0}, minute={40}, run_at_startup=False),
     cron(weekly_payout_batch, weekday={0}, hour={3}, minute={0}, run_at_startup=False),  # Monday 06:00 EAT
     cron(ledger_balance_check, hour={23}, minute={0}, run_at_startup=False),  # 02:00 EAT
     cron(stock_confirmation_reminders, hour={6}, minute={0}, run_at_startup=False),  # 09:00 EAT daily

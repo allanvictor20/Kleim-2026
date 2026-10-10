@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -47,14 +47,3 @@ class UserRole(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
-
-
-class OtpCode(Base):
-    __tablename__ = "otp_codes"
-
-    id: Mapped[uuid.UUID] = uuid_pk()
-    phone: Mapped[str] = mapped_column(String, nullable=False, index=True)
-    code_hash: Mapped[str] = mapped_column(String, nullable=False)
-    purpose: Mapped[str] = mapped_column(String, nullable=False, default="login", server_default="login")
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")

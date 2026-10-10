@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-10
-- **Related:** ADR-004 (phone OTP identity), ADR-013 (brand identity); SDD §21; AUTH-01..03, PAY-03
+- **Related:** ADR-004 (phone OTP identity, superseded by this ADR), ADR-013 (brand identity); SDD §21; AUTH-01..03, PAY-03
 
 ## Context
 
@@ -16,14 +16,14 @@ ADR-004 made the phone number plus a one-time SMS code the only way to sign in. 
 - Everyone is a customer. Choosing "sell" or "deliver" adds that role as `pending`, exactly as `POST /me/roles` does, and approval is unchanged.
 - The **landing page** in the customer app (`/` when signed out) is the front door for all three audiences; registration and sign-in live at `/register` and `/login`. The seller, rider and admin apps link there to create an account.
 - Passwords are hashed with argon2 (`core.security.hash_password`). Sign-in gives the same answer for an unknown email and a wrong password and is limited to 10 attempts per email per 15 minutes. Emails are stored lower-case with a unique index on `lower(email)`.
-- The OTP endpoints remain in the API and keep their tests, but the apps no longer use them.
+- **SMS one-time-code sign-in is removed.** `POST /auth/otp/request` and `POST /auth/otp/verify`, the `otp_codes` table (migration `0014_drop_otp_codes`), the nightly prune job and the phone-login screen are gone; email and password is the only way to sign in.
 
 The same change also adds a light/dark theme switch (saved per browser) and makes the blue-to-pink logo gradient a first-class token (`--brand-grad`), which adjusts ADR-013's "one hero moment per screen" to "hero, account header and sign-in panel".
 
 ## Consequences
 
 - Positive: sign-in takes seconds and does not depend on SMS delivery; one obvious entry point; consent is recorded at sign-up (an M12 item).
-- Negative: the phone number is **not verified** at sign-up, so a mistyped number is only discovered when a payment prompt or rider call fails. Password reset is not built (no mail service yet).
+- Negative: the phone number is **not verified** at sign-up, so a mistyped number is only discovered when a payment prompt or rider call fails. Password reset is not built (no mail service yet). Any account created by SMS code before this change that never set an email and password can no longer sign in until staff add them.
 - Follow-up: verify the phone by SMS at the first mobile-money order; password reset by email; legal text behind the terms link; a shared cookie domain so the session carries between apps in production (it does on localhost because the apps share a host).
 
 ## Alternatives considered

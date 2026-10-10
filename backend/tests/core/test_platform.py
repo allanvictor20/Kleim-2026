@@ -34,9 +34,9 @@ def test_access_token_round_trip_and_expiry() -> None:
 
 
 def test_secret_hash_is_keyed_and_purpose_bound() -> None:
-    digest = hash_secret("123456", purpose="otp")
-    assert verify_secret("123456", digest, purpose="otp")
-    assert not verify_secret("123457", digest, purpose="otp")
+    digest = hash_secret("123456", purpose="dropoff")
+    assert verify_secret("123456", digest, purpose="dropoff")
+    assert not verify_secret("123457", digest, purpose="dropoff")
     assert not verify_secret("123456", digest, purpose="pickup")
 
 
@@ -92,7 +92,7 @@ def test_cursor_round_trip_and_garbage() -> None:
 
 def test_phone_masking() -> None:
     assert mask_phone("+256700000001") == "+25670****001"
-    assert "+256700000001" not in mask_text("OTP sent to +256700000001")
+    assert "+256700000001" not in mask_text("Code sent to +256700000001")
 
 
 async def test_rate_limit() -> None:

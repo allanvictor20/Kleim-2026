@@ -127,7 +127,7 @@ Current milestone: **B (MVP complete) in code**, pending end-to-end demonstratio
 | Module | Backend | Frontend |
 | --- | --- | --- |
 | M0 Foundation | core platform, errors, idempotency, events, config store, audit | shared UI kit, API client, four app shells |
-| M1 Identity, profiles, addresses | OTP sign-in, JWT + rotating refresh, roles | sign-in, profile, address picker |
+| M1 Identity, profiles, addresses | Email and password accounts, JWT + rotating refresh, roles | sign-in, profile, address picker |
 | M2 Stores and catalogue | stores, products, variants, uploads, CSV import | seller store wizard, products, stock |
 | M3 Browse and search | search, filters, sorts, favourites, events | home, results, product, store, saved |
 | M4 Cart and pricing | single-store cart, quote, fees, coupons | bag and checkout |

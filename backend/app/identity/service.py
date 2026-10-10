@@ -1,4 +1,4 @@
-"""Email + password accounts (ADR-015), phone OTP, token issue/rotation and roles (AUTH-01..03)."""
+"""Email + password accounts (ADR-015), token issue/rotation and roles (AUTH-01..03)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import logging
 import re
 import uuid
 from dataclasses import dataclass, field
-from datetime import timedelta
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,28 +16,22 @@ from app.core import ratelimit
 from app.core.clock import now
 from app.core.config import settings
 from app.core.db import commit
-from app.core.errors import DomainError, Forbidden, NotFound, Unauthorized, validation_error
+from app.core.errors import Forbidden, NotFound, Unauthorized, validation_error
 from app.core.events import bus
 from app.core.redis import get_redis
 from app.core.security import (
     create_access_token,
     hash_password,
-    hash_secret,
     new_refresh_token,
-    numeric_code,
     token_digest,
     verify_password,
-    verify_secret,
 )
 from app.identity import repository
-from app.identity.models import ROLES, OtpCode, User, UserRole
-from app.integrations.sms import get_sms
+from app.identity.models import ROLES, User, UserRole
 
 log = logging.getLogger("kleim.identity")
 
 PHONE_RE = re.compile(r"^\+[1-9]\d{8,14}$")
-OTP_TTL = timedelta(minutes=5)
-OTP_MAX_ATTEMPTS = 5
 SELF_SERVICE_ROLES = {"seller", "rider"}
 
 
@@ -144,7 +137,7 @@ async def login(session: AsyncSession, email: str, password: str, client_ip: str
 
 
 async def change_password(session: AsyncSession, user_id: uuid.UUID, current: str | None, new: str) -> None:
-    """Accounts created by phone code have no password yet and may set one without the old one."""
+    """Accounts without a password yet (created by staff) may set one without the old one."""
     user = await get_user(session, user_id)
     if user.password_hash and not (current and verify_password(user.password_hash, current)):
         raise validation_error("Your current password is not correct", current_password="does not match")
@@ -159,65 +152,6 @@ async def update_phone(session: AsyncSession, user_id: uuid.UUID, phone: str) ->
     if await repository.phone_taken(session, phone, user_id):
         raise validation_error("That phone number is used by another account", phone="already in use")
     user.phone = phone
-
-
-# ------------------------------------------------------------------ OTP
-
-
-async def request_otp(session: AsyncSession, phone: str, client_ip: str, purpose: str = "login") -> None:
-    phone = normalise_phone(phone)
-    await ratelimit.hit(f"otp:phone:{phone}", 3, 15 * 60)
-    await ratelimit.hit(f"otp:ip:{client_ip}", 20, 60 * 60)
-    code = numeric_code(6)
-    await repository.replace_otp(
-        session,
-        OtpCode(
-            phone=phone,
-            code_hash=hash_secret(code, purpose="otp"),
-            purpose=purpose,
-            expires_at=now() + OTP_TTL,
-            attempts=0,
-        ),
-    )
-    await commit(session)
-    try:
-        await get_sms().send(phone, f"Kleim: your code is {code}. It expires in 5 minutes. Never share it.")
-    except Exception:  # the response is identical either way (no account enumeration)
-        log.exception("OTP SMS failed")
-
-
-async def verify_otp(session: AsyncSession, phone: str, code: str, purpose: str = "login") -> TokenPair:
-    phone = normalise_phone(phone)
-    otp = await repository.latest_otp(session, phone, purpose)
-    if otp is None:
-        raise DomainError("OTP_INVALID", "That code doesn’t match. Request a new code.", {"attempts_left": 0})
-    if otp.expires_at <= now():
-        raise DomainError("OTP_EXPIRED", "That code has expired. Request a new one.")
-    if otp.attempts >= OTP_MAX_ATTEMPTS:
-        raise DomainError("OTP_INVALID", "Too many wrong codes. Request a new code.", {"attempts_left": 0})
-    if not verify_secret(code, otp.code_hash, purpose="otp"):
-        otp.attempts += 1
-        left = OTP_MAX_ATTEMPTS - otp.attempts
-        await commit(session)
-        raise DomainError(
-            "OTP_INVALID", "That code doesn’t match. Check the SMS and try again.", {"attempts_left": left}
-        )
-
-    await repository.delete_otp(session, otp)
-    user = await repository.get_user_by_phone(session, phone)
-    is_new = user is None
-    if user is None:
-        user = await repository.add_user(
-            session, User(phone=phone, status="active", roles=[UserRole(role="customer", status="approved")])
-        )
-        await bus.publish(session, "user.registered", {"user_id": str(user.id), "phone": phone})
-    if user.status != "active":
-        await commit(session)
-        raise Forbidden("This account is suspended. Contact Kleim support.")
-    tokens = await issue_tokens(user)
-    tokens.is_new_user = is_new
-    await commit(session)
-    return tokens
 
 
 # ------------------------------------------------------------------ tokens
@@ -368,10 +302,3 @@ async def users_with_role(
     session: AsyncSession, role: str, status: str | None = None
 ) -> list[tuple[User, UserRole]]:
     return list(await repository.users_with_role(session, role, status))
-
-
-async def prune_otps(session: AsyncSession) -> int:
-    """OTP rows are deleted 24 hours after expiry (Database Design §7)."""
-    count = await repository.prune_otps(session, now() - timedelta(hours=24))
-    await commit(session)
-    return count

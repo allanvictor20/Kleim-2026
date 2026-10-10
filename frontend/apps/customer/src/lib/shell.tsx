@@ -49,11 +49,20 @@ export function CustomerShell({
   bleed?: boolean;
 }) {
   const { pathname } = useLocation();
+  const status = useAuthStore((s) => s.status);
   return (
     <MobileShell
       narrow={!wide}
       bleed={bleed}
-      top={<TopNav items={NAV} path={pathname} link={Link} actions={<TopActions />} />}
+      top={
+        <TopNav
+          items={NAV}
+          path={pathname}
+          link={Link}
+          actions={<TopActions />}
+          wordmark={status !== "authenticated"}
+        />
+      }
       nav={nav ? <BottomNav items={NAV} path={pathname} link={Link} /> : undefined}
     >
       {children}

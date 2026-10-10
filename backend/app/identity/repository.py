@@ -1,11 +1,10 @@
 import uuid
 from collections.abc import Sequence
-from datetime import datetime
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.identity.models import OtpCode, User, UserRole
+from app.identity.models import User, UserRole
 
 
 async def get_user(session: AsyncSession, user_id: uuid.UUID) -> User | None:
@@ -63,28 +62,3 @@ async def users_with_role(
     if status:
         stmt = stmt.where(UserRole.status == status)
     return [(u, r) for u, r in (await session.execute(stmt)).all()]
-
-
-async def latest_otp(session: AsyncSession, phone: str, purpose: str) -> OtpCode | None:
-    return await session.scalar(
-        select(OtpCode)
-        .where(OtpCode.phone == phone, OtpCode.purpose == purpose)
-        .order_by(OtpCode.expires_at.desc())
-        .limit(1)
-    )
-
-
-async def replace_otp(session: AsyncSession, otp: OtpCode) -> None:
-    await session.execute(delete(OtpCode).where(OtpCode.phone == otp.phone, OtpCode.purpose == otp.purpose))
-    session.add(otp)
-    await session.flush()
-
-
-async def delete_otp(session: AsyncSession, otp: OtpCode) -> None:
-    await session.delete(otp)
-    await session.flush()
-
-
-async def prune_otps(session: AsyncSession, before: datetime) -> int:
-    result = await session.execute(delete(OtpCode).where(OtpCode.expires_at < before))
-    return int(getattr(result, "rowcount", 0) or 0)

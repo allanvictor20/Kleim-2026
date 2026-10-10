@@ -39,17 +39,20 @@ export function TopNav({
   link: L,
   subtitle,
   actions,
+  wordmark = true,
 }: {
   items: NavItem[];
   path: string;
   link: LinkLike;
   subtitle?: string;
   actions?: ReactNode;
+  /** Pass false once the person is signed in: the header then shows the logo alone. */
+  wordmark?: boolean;
 }) {
   return (
     <header className="k-topnav">
       <div className="k-topnav-in">
-        <Brand subtitle={subtitle} as={L} />
+        <Brand subtitle={subtitle} as={L} wordmark={wordmark} />
         <nav aria-label="Main">
           {items.map((it) => (
             <L key={it.to} to={it.to} aria-current={isCurrent(path, it) ? "page" : undefined}>
@@ -118,13 +121,13 @@ export function DesktopShell({
       <OfflineBanner />
       <div className="k-topbar">
         <IconButton icon="menu" label="Open menu" onClick={() => setOpen(true)} />
-        <Brand subtitle={subtitle} as={L} />
+        <Brand subtitle={subtitle} as={L} wordmark={false} />
         <div>{topRight}</div>
       </div>
       <div className="k-desk">
         <aside className={`k-side ${open ? "k-open" : ""}`}>
           <div className="k-row k-between">
-            <Brand subtitle={subtitle} as={L} />
+            <Brand subtitle={subtitle} as={L} wordmark={false} />
             {open ? (
               <button
                 type="button"

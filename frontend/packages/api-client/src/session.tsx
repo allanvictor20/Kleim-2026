@@ -21,16 +21,6 @@ export function createQueryClient(): QueryClient {
   });
 }
 
-export async function requestOtp(phone: string): Promise<void> {
-  await call(api.POST("/auth/otp/request", { body: { phone } }));
-}
-
-export async function verifyOtp(phone: string, code: string): Promise<{ is_new_user?: boolean }> {
-  const data = await call(api.POST("/auth/otp/verify", { body: { phone, code } }));
-  if (data?.access_token) useAuthStore.getState().setToken(data.access_token);
-  return data ?? {};
-}
-
 export async function login(email: string, password: string): Promise<void> {
   const data = await call(api.POST("/auth/login", { body: { email, password } }));
   if (data?.access_token) useAuthStore.getState().setToken(data.access_token);
@@ -74,6 +64,19 @@ export function useMe() {
 
 export function hasRole(me: Me | undefined, role: string, approvedOnly = true): boolean {
   return !!me?.roles?.some((r) => r.role === role && (!approvedOnly || r.status === "approved"));
+}
+
+export type HomeApp = "admin" | "seller" | "rider" | "customer";
+
+/**
+ * Which app a person belongs in after signing in: staff first, then seller, rider, shopper.
+ * Pending and paused sellers and riders count, because their own app shows the application status.
+ */
+export function homeApp(me: Me | undefined): HomeApp {
+  if (["admin", "support", "finance"].some((r) => hasRole(me, r))) return "admin";
+  if (hasRole(me, "seller", false)) return "seller";
+  if (hasRole(me, "rider", false)) return "rider";
+  return "customer";
 }
 
 /** Restores the session from the refresh cookie on first load. */

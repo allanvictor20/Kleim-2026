@@ -69,14 +69,22 @@ export function Select({ label, error, options, placeholder, ...rest }: SelectPr
   return (
     <Field label={label} error={error}>
       {(id, describedBy) => (
-        <select id={id} className="k-select" aria-describedby={describedBy} {...rest}>
-          {placeholder ? <option value="">{placeholder}</option> : null}
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <span className="k-selectwrap">
+          <select
+            id={id}
+            className="k-select"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            {...rest}
+          >
+            {placeholder ? <option value="">{placeholder}</option> : null}
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </span>
       )}
     </Field>
   );
@@ -132,7 +140,7 @@ export function SearchBox({
   );
 }
 
-/** One large numeric field for OTP and handover codes. */
+/** One large numeric field for handover codes. */
 export function CodeInput({
   label,
   digits,

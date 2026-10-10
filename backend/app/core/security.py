@@ -32,17 +32,13 @@ def verify_password(password_hash: str, password: str) -> bool:
 
 
 def hash_secret(value: str, *, purpose: str) -> str:
-    """Keyed hash for short secrets (OTP, handover codes) so a database leak cannot be brute-forced."""
+    """Keyed hash for short secrets (handover codes) so a database leak cannot be brute-forced."""
     key = f"{settings.jwt_secret}:{purpose}".encode()
     return hmac.new(key, value.encode(), hashlib.sha256).hexdigest()
 
 
 def verify_secret(value: str, digest: str, *, purpose: str) -> bool:
     return hmac.compare_digest(hash_secret(value, purpose=purpose), digest)
-
-
-def numeric_code(digits: int) -> str:
-    return "".join(secrets.choice("0123456789") for _ in range(digits))
 
 
 def derive_code(*parts: str, digits: int = 4) -> str:

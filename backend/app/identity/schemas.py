@@ -5,15 +5,6 @@ from pydantic import BaseModel, EmailStr, Field
 from app.core.schemas import RequestModel
 
 
-class OtpRequest(RequestModel):
-    phone: str = Field(min_length=9, max_length=20, examples=["+256700000000"])
-
-
-class OtpVerify(RequestModel):
-    phone: str = Field(min_length=9, max_length=20)
-    code: str = Field(pattern=r"^[0-9]{6}$")
-
-
 class RegisterRequest(RequestModel):
     full_name: str = Field(min_length=2, max_length=60)
     email: EmailStr

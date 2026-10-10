@@ -471,12 +471,75 @@ p {
   border-color: var(--link);
   box-shadow: 0 0 0 3px var(--blue-soft);
 }
-.k-input[aria-invalid="true"] {
+.k-input[aria-invalid="true"],
+.k-select[aria-invalid="true"] {
   border-color: var(--pink-text);
 }
-.k-input:disabled {
+.k-input:disabled,
+.k-select:disabled {
   background: var(--chip);
   color: var(--muted);
+}
+/* dropdowns: the native control (keeps the phone picker) with our own field and chevron */
+.k-selectwrap {
+  position: relative;
+  display: block;
+}
+.k-selectwrap::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -7px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  border-radius: 1px;
+  transform: rotate(45deg);
+  pointer-events: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.k-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+.k-select:hover:not(:disabled) {
+  border-color: var(--link);
+  background: var(--side-2);
+}
+.k-selectwrap:hover::after,
+.k-selectwrap:focus-within::after {
+  border-color: var(--link);
+}
+.k-selectwrap:focus-within::after {
+  transform: translateY(3px) rotate(225deg);
+}
+.k-select:disabled {
+  cursor: not-allowed;
+  box-shadow: none;
+}
+/* the placeholder row reads as a prompt, not a value */
+.k-select:has(option[value=""]:checked) {
+  color: var(--muted);
+  font-weight: 400;
+}
+.k-select option {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 400;
 }
 .k-search {
   display: flex;
@@ -1749,15 +1812,23 @@ p {
   .k-authside {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 32px;
     padding: 48px;
     background: var(--brand-grad);
     color: #fff;
   }
+  /* logo, heading and points sit together in the middle; the footer line stays at the bottom */
+  .k-authside-main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin: auto 0;
+  }
   .k-authside .k-brand {
     color: #fff;
-    font-size: 28px;
+    font-size: 34px;
+    gap: 12px;
+    align-self: flex-start;
   }
   .k-authside h2 {
     font-size: 40px;

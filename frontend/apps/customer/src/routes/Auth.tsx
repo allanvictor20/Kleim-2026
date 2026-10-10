@@ -1,23 +1,46 @@
-import { login, register, useAuthStore } from "@kleim/api-client";
+import { homeApp, login, register, useAuthStore, useMe, type HomeApp } from "@kleim/api-client";
 import { AuthLayout, RegisterForm, SignInForm, SkeletonList, type AccountRole } from "@kleim/ui";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { RIDER_URL, SELLER_URL } from "../lib/links";
+import { ADMIN_URL, RIDER_URL, SELLER_URL } from "../lib/links";
 
 /** Only same-site paths are accepted as the place to return to after signing in. */
 function safeNext(value: string | null): string {
   return value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
 }
 
+const APP_URLS: Record<Exclude<HomeApp, "customer">, string> = {
+  admin: ADMIN_URL,
+  seller: SELLER_URL,
+  rider: RIDER_URL,
+};
+
+/**
+ * Sends a signed-in person to their own app: staff, sellers and riders leave for theirs, shoppers
+ * stay here. An explicit ``next`` wins, because they were sent to sign in from a shop page.
+ */
+function AfterSignIn({ next, explicit }: { next: string; explicit: boolean }) {
+  const me = useMe();
+  const app = explicit || !me.data ? "customer" : homeApp(me.data);
+  const url = app === "customer" ? null : APP_URLS[app];
+  useEffect(() => {
+    if (url) window.location.replace(url);
+  }, [url]);
+
+  if (me.isError) return <Navigate to={next} replace />;
+  if (!me.data || url) return <SkeletonList rows={3} />;
+  return <Navigate to={next} replace />;
+}
+
 export function LoginScreen() {
   const [params] = useSearchParams();
   const status = useAuthStore((s) => s.status);
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const next = safeNext(params.get("next"));
 
   if (status === "unknown") return <SkeletonList rows={3} />;
-  if (status === "authenticated") return <Navigate to={next} replace />;
+  if (status === "authenticated") return <AfterSignIn next={next} explicit={params.has("next")} />;
   return (
     <AuthLayout>
       <SignInForm
@@ -27,7 +50,6 @@ export function LoginScreen() {
         onSubmit={async (email, password) => {
           await login(email, password);
           await qc.invalidateQueries({ queryKey: ["me"] });
-          navigate(next, { replace: true });
         }}
       />
     </AuthLayout>
