@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Icon, type IconName } from "../icons";
 import { ThemeToggle } from "../theme";
 import { Brand, IconButton, type LinkLike } from "./basic";
@@ -12,6 +12,8 @@ export interface NavItem {
   dot?: boolean;
   badge?: number;
   exact?: boolean;
+  /** Sidebar section heading (seller and admin); a heading shows where the group changes. */
+  group?: string;
 }
 
 const isCurrent = (path: string, item: NavItem) =>
@@ -68,30 +70,79 @@ export function TopNav({
 }
 
 /**
- * Customer and rider layout. Phones get one column with the bottom navigation; wide screens get
- * the top navigation and a centred page (``narrow`` for forms and reading, full width for browsing).
+ * Wide screens: a floating panel on the left with the brand, quick actions, the main pages, an
+ * optional extra section (the customer app lists occasions) and a footer. Phones never show it;
+ * they keep the bottom navigation.
+ */
+export function SideNav({
+  items,
+  path,
+  link: L,
+  actions,
+  children,
+  footer,
+}: {
+  items: NavItem[];
+  path: string;
+  link: LinkLike;
+  /** Icon buttons under the brand (theme, notifications, bag). */
+  actions?: ReactNode;
+  /** Extra section under the main pages. */
+  children?: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <aside className="k-sidenav" aria-label="Sidebar">
+      <div className="k-sidenav-head">
+        <Brand as={L} />
+        {actions ? <div className="k-row k-sidenav-actions">{actions}</div> : null}
+      </div>
+      <nav aria-label="Main" className="k-sidenav-main">
+        {items.map((it) => (
+          <L key={it.to} to={it.to} aria-current={isCurrent(path, it) ? "page" : undefined}>
+            <Icon name={it.icon} size={19} />
+            <span>{it.label}</span>
+            {it.dot ? <span className="k-dot" aria-label="new" /> : null}
+          </L>
+        ))}
+      </nav>
+      {children ? <div className="k-sidenav-extra">{children}</div> : null}
+      {footer ? <div className="k-sidenav-foot">{footer}</div> : null}
+    </aside>
+  );
+}
+
+/**
+ * Customer and rider layout. Phones get one column with the bottom navigation. Wide screens get
+ * either the top navigation (``top``) or the left sidebar (``side``), and a centred page
+ * (``narrow`` for forms and reading, full width for browsing).
  */
 export function MobileShell({
   children,
   nav,
   top,
+  side,
   narrow = true,
   bleed = false,
 }: {
   children: ReactNode;
   nav?: ReactNode;
   top?: ReactNode;
+  side?: ReactNode;
   narrow?: boolean;
   /** Full-width page that lays out its own sections (landing page). */
   bleed?: boolean;
 }) {
   return (
-    <div className="k-app">
+    <div className={`k-app ${side ? "k-with-side" : ""}`}>
       <OfflineBanner />
       {top}
-      <div className="k-mobile">
-        <main className={bleed ? "k-bleed" : `k-screen ${narrow ? "k-narrow" : ""}`}>{children}</main>
-        {nav}
+      <div className="k-shell-row">
+        {side}
+        <div className="k-mobile">
+          <main className={bleed ? "k-bleed" : `k-screen ${narrow ? "k-narrow" : ""}`}>{children}</main>
+          {nav}
+        </div>
       </div>
     </div>
   );
@@ -140,23 +191,27 @@ export function DesktopShell({
             ) : null}
           </div>
           <nav aria-label="Main">
-            {items.map((it) => (
-              <L
-                key={it.to}
-                to={it.to}
-                aria-current={isCurrent(path, it) ? "page" : undefined}
-                onClick={() => setOpen(false)}
-              >
-                <span className="k-row" style={{ gap: 10 }}>
-                  <Icon name={it.icon} size={18} />
-                  {it.label}
-                </span>
-                {it.badge ? (
-                  <span className="k-tag k-pink" aria-label={`${it.badge} waiting`}>
-                    {it.badge}
-                  </span>
+            {items.map((it, i) => (
+              <Fragment key={it.to}>
+                {it.group && it.group !== items[i - 1]?.group ? (
+                  <span className="k-side-group">{it.group}</span>
                 ) : null}
-              </L>
+                <L
+                  to={it.to}
+                  aria-current={isCurrent(path, it) ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  <span className="k-row" style={{ gap: 10 }}>
+                    <Icon name={it.icon} size={18} />
+                    {it.label}
+                  </span>
+                  {it.badge ? (
+                    <span className="k-tag k-pink" aria-label={`${it.badge} waiting`}>
+                      {it.badge}
+                    </span>
+                  ) : null}
+                </L>
+              </Fragment>
             ))}
           </nav>
           {footer ? <div className="k-side-foot">{footer}</div> : null}

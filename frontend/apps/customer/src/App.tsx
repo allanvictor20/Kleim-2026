@@ -1,5 +1,5 @@
 import { SessionBoundary, useAuthStore } from "@kleim/api-client";
-import { EmptyState, SkeletonList } from "@kleim/ui";
+import { AppSplash, EmptyState } from "@kleim/ui";
 import { Link, Route, Routes } from "react-router-dom";
 import { page } from "./lib/shell";
 import { extraRoutes } from "./routes/extra";
@@ -37,7 +37,7 @@ function Root() {
 
 export function App() {
   return (
-    <SessionBoundary fallback={<SkeletonList rows={4} />}>
+    <SessionBoundary fallback={<AppSplash />}>
       <Routes>
         <Route path="/" element={<Root />} />
         <Route path="/login" element={<LoginScreen />} />

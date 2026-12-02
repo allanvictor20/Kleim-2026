@@ -36,7 +36,7 @@ export function OrdersScreen() {
         title="Orders"
         subtitle="Accept new orders within the countdown so customers get them today."
       />
-      <StockConfirmPanel />
+      <StockConfirmPanel where="orders" />
       <ChipRow label="Period">
         {(["day", "week", "month"] as const).map((p) => (
           <Chip key={p} selected={period === p} onClick={() => setPeriod(p)}>

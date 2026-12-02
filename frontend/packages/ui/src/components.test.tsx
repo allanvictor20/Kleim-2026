@@ -1,8 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button, Chip, IconButton } from "./components/basic";
-import { SizeSelector, StatusTimeline, arrivalText } from "./components/commerce";
-import { EmptyState } from "./components/feedback";
+import type { ReactNode } from "react";
+import { ProductCard, SizeSelector, StatusTimeline, arrivalText, cardReasons } from "./components/commerce";
+import { EmptyState, ToastProvider, useToast } from "./components/feedback";
+import { Carousel } from "./components/carousel";
 import { CodeInput, Stepper, Toggle } from "./components/forms";
 import { normalisePhone } from "./components/auth";
 
@@ -117,5 +119,103 @@ describe("arrivalText", () => {
     expect(arrivalText("today 5:40 pm")).toBe("Arrives today by 5:40 pm");
     expect(arrivalText("later today 9:50 am")).toBe("Arrives later today");
     expect(arrivalText("tomorrow")).toBe("Arrives tomorrow");
+  });
+});
+
+describe("cardReasons", () => {
+  it("drops the distance reason, which the store line already shows", () => {
+    expect(cardReasons(["2.4 km away", "Your size", "Elegant style"])).toEqual([
+      "Your size",
+      "Elegant style",
+    ]);
+    expect(cardReasons(undefined)).toEqual([]);
+  });
+});
+
+const TestLink = ({ to, className, children }: { to: string; className?: string; children?: ReactNode }) => (
+  <a href={to} className={className}>
+    {children}
+  </a>
+);
+
+describe("ProductCard", () => {
+  afterEach(cleanup);
+  const base = { id: "p1", name: "Kitenge wrap dress", price: 145000, store: { name: "Bella Boutique" } };
+
+  it("shows a confirmed same-day badge and one reason", () => {
+    render(
+      <ProductCard
+        product={{
+          ...base,
+          arrives: "today 5:40 pm",
+          distance_km: 3,
+          reasons: ["3.0 km away", "Your size", "Elegant style"],
+        }}
+        href="/p/p1"
+        link={TestLink}
+      />,
+    );
+    expect(screen.getByText("Arrives today by 5:40 pm")).toBeTruthy();
+    expect(screen.getByText("Your size")).toBeTruthy();
+    expect(screen.queryByText("Elegant style")).toBeNull();
+    expect(screen.queryByText("3.0 km away")).toBeNull();
+  });
+
+  it("hides the badge when the time is not confirmed", () => {
+    render(
+      <ProductCard product={{ ...base, arrives: "later today 7:45 pm" }} href="/p/p1" link={TestLink} />,
+    );
+    expect(screen.queryByText(/Arrives/)).toBeNull();
+  });
+});
+
+describe("Toast", () => {
+  afterEach(cleanup);
+  function Trigger({ onView }: { onView: () => void }) {
+    const toast = useToast();
+    return (
+      <button
+        type="button"
+        onClick={() => toast("Added to your bag", { action: { label: "View bag", onClick: onView } })}
+      >
+        add
+      </button>
+    );
+  }
+
+  it("runs its action and closes", () => {
+    const onView = vi.fn();
+    render(
+      <ToastProvider>
+        <Trigger onView={onView} />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByText("add"));
+    fireEvent.click(screen.getByText("View bag"));
+    expect(onView).toHaveBeenCalledOnce();
+    expect(screen.queryByText("Added to your bag")).toBeNull();
+  });
+});
+
+describe("Carousel", () => {
+  afterEach(cleanup);
+
+  it("labels each slide and offers a dot per slide", () => {
+    render(
+      <Carousel
+        label="Picked for you"
+        interval={0}
+        slides={[<p key="a">A</p>, <p key="b">B</p>, <p key="c">C</p>]}
+      />,
+    );
+    expect(screen.getByRole("region", { name: "Picked for you" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "2 of 3" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /Show slide/ })).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Show slide 1" }).getAttribute("aria-current")).toBe("true");
+  });
+
+  it("hides the controls for a single slide", () => {
+    render(<Carousel label="One" slides={[<p key="a">A</p>]} />);
+    expect(screen.queryByRole("button", { name: "Next slide" })).toBeNull();
   });
 });

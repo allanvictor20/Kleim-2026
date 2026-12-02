@@ -168,6 +168,31 @@ export function SkeletonList({ rows = 4, height = 72 }: { rows?: number; height?
   );
 }
 
+/** Product-page loading state shaped like the page: photo, name, price, pickers and button. */
+export function DetailSkeleton() {
+  return (
+    <div className="k-pdp" role="status" aria-label="Loading">
+      <div className="k-skeleton k-detail-photo" aria-hidden="true" />
+      <div className="k-stack" style={{ gap: 10 }}>
+        <Skeleton height={14} width="40%" />
+        <Skeleton height={26} width="75%" />
+        <Skeleton height={20} width="30%" />
+        <Skeleton height={44} radius={12} />
+        <Skeleton height={52} radius={26} />
+      </div>
+    </div>
+  );
+}
+
+/** First paint while the session is checked: the logo, gently pulsing, instead of grey bars. */
+export function AppSplash() {
+  return (
+    <div className="k-splash" role="status" aria-label="Loading Kleim">
+      <Logo size={64} />
+    </div>
+  );
+}
+
 export function Logo({ size = 32 }: { size?: number }) {
   return <img src={logoUrl} width={size} height={Math.round(size * 0.87)} alt="" style={{ width: size }} />;
 }

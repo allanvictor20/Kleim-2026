@@ -2,6 +2,7 @@ import { ApiError, api, call } from "@kleim/api-client";
 import { formatDateTime } from "@kleim/types";
 import { Button, Card, Stat, Tag, useToast } from "@kleim/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
 export function useReliability() {
   return useQuery({
@@ -11,8 +12,11 @@ export function useReliability() {
   });
 }
 
-/** “Confirm today’s stock” (SEL-09): one tap keeps listings fresh and ranked higher. */
-export function StockConfirmPanel() {
+/**
+ * “Confirm today’s stock” (SEL-09). Confirming happens on the Stock page, where the counts are in view;
+ * the Orders page only points there, so nobody confirms counts they have not looked at.
+ */
+export function StockConfirmPanel({ where }: { where: "orders" | "stock" }) {
   const qc = useQueryClient();
   const toast = useToast();
   const rel = useReliability();
@@ -40,17 +44,32 @@ export function StockConfirmPanel() {
       </Card>
     );
   }
+  const stale = store.stale_products ?? 0;
+  const staleText = stale ? `${stale} ${stale === 1 ? "item is" : "items are"} out of date.` : "";
+  if (where === "orders") {
+    return (
+      <Card urgent>
+        <div className="k-stack" style={{ gap: 8 }}>
+          <span className="k-strong">Confirm today’s stock</span>
+          <span className="k-small k-muted">
+            Confirmed items rank higher and can show “Arrives today” to shoppers. {staleText}
+          </span>
+          <Link to="/stock" className="k-btn">
+            Review stock
+          </Link>
+        </div>
+      </Card>
+    );
+  }
   return (
     <Card urgent>
       <div className="k-stack" style={{ gap: 8 }}>
         <span className="k-strong">Confirm today’s stock</span>
         <span className="k-small k-muted">
-          Check your rails, fix any counts below, then confirm. Confirmed items rank higher and can show
-          “Arrives today”.
-          {store.stale_products ? ` ${store.stale_products} items are out of date.` : ""}
+          Check each count below against your rails and fix anything that’s wrong, then confirm. {staleText}
         </span>
         <Button loading={confirm.isPending} onClick={() => confirm.mutate()}>
-          Stock is correct
+          I’ve checked: stock is correct
         </Button>
       </div>
     </Card>

@@ -1,13 +1,5 @@
 import { AuthGate, RoleApplication, SessionBoundary } from "@kleim/api-client";
-import {
-  BottomNav,
-  EmptyState,
-  MobileShell,
-  SkeletonList,
-  ThemeToggle,
-  TopNav,
-  type NavItem,
-} from "@kleim/ui";
+import { AppSplash, BottomNav, EmptyState, MobileShell, ThemeToggle, TopNav, type NavItem } from "@kleim/ui";
 import type { ReactNode } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { riderRoutes } from "./routes/extra";
@@ -44,11 +36,17 @@ function Shell({ children }: { children: ReactNode }) {
 
 export function App() {
   return (
-    <SessionBoundary fallback={<SkeletonList rows={4} />}>
+    <SessionBoundary fallback={<AppSplash />}>
       <AuthGate
         role="rider"
         title="Ride with Kleim"
         subtitle="Sign in with your email and password to receive delivery jobs."
+        heading="Earn with your boda, on your hours."
+        points={[
+          "Paid for every delivery you complete",
+          "Offers come from boutiques near you",
+          "Cash and mobile money tracked for you",
+        ]}
         missingRole={(me) => (
           <RoleApplication
             me={me}

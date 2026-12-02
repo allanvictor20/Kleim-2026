@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { useState } from "react";
 import { formatCountdown, formatKm, formatTime, formatUGX, swatchFor } from "@kleim/types";
 import { useSecondsLeft } from "../hooks";
 import { Icon } from "../icons";
@@ -16,7 +17,6 @@ export interface ProductCardData {
   reasons?: string[];
 }
 
-/** Image, name, store, price, arrives badge and up to 3 reasons (Style Guide §5). */
 /** "today 5:40 pm" → "Arrives today by 5:40 pm"; "later today 9:50 am" → "Arrives later today". */
 export function arrivalText(arrives: string): string {
   if (arrives.startsWith("today ")) return `Arrives today by ${arrives.slice(6)}`;
@@ -24,6 +24,15 @@ export function arrivalText(arrives: string): string {
   return `Arrives ${arrives}`;
 }
 
+/** Ranking reasons worth showing: distance is already on the store line, so "2.4 km away" is dropped. */
+export function cardReasons(reasons: string[] | null | undefined): string[] {
+  return (reasons ?? []).filter((r) => !/km away$/i.test(r));
+}
+
+/**
+ * Image, name, store and distance, price, and at most one reason (Style Guide §5). The arrival badge
+ * appears only for a confirmed "today" promise or a sold-out item, so it marks what is different.
+ */
 export function ProductCard({
   product,
   href,
@@ -48,39 +57,46 @@ export function ProductCard({
   ]
     .filter(Boolean)
     .join(" ");
-  const arrivesToday = product.arrives?.startsWith("today");
+  const arrivesToday = product.arrives?.startsWith("today ");
+  const reason = cardReasons(product.reasons)[0];
+  const [loaded, setLoaded] = useState(false);
   return (
     <div style={{ position: "relative" }} className={layout === "rail" ? "k-rail" : undefined}>
       <LinkComp to={href} className={cls}>
-        <div className="k-pimg">
+        <div className={`k-pimg ${product.image_url && !loaded ? "k-loading" : ""}`}>
           {product.image_url ? (
-            <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" />
+            <img
+              src={product.image_url}
+              alt={product.name}
+              loading="lazy"
+              decoding="async"
+              className={loaded ? "k-loaded" : undefined}
+              onLoad={() => setLoaded(true)}
+              onError={() => setLoaded(true)}
+            />
           ) : null}
           {soldOut ? (
             <span className="k-when">
               <Tag>Sold out</Tag>
             </span>
-          ) : product.arrives ? (
+          ) : arrivesToday && product.arrives ? (
             <span className="k-when">
-              <Tag tone={arrivesToday ? "green" : "neutral"}>{arrivalText(product.arrives)}</Tag>
+              <Tag tone="green">{arrivalText(product.arrives)}</Tag>
             </span>
           ) : null}
         </div>
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
           <span className="k-pname">{product.name}</span>
-          <span
-            className="k-small k-muted"
-            style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-          >
-            {product.store?.name}
-            {product.distance_km != null ? ` · ${formatKm(product.distance_km)}` : ""}
+          <span className="k-small k-muted k-pstore">
+            <span className="k-pstore-name">{product.store?.name}</span>
+            {product.distance_km != null ? (
+              <span className="k-pstore-km">· {formatKm(product.distance_km)}</span>
+            ) : null}
           </span>
           <span className="k-money k-small">{formatUGX(product.price)}</span>
-          {product.reasons && product.reasons.length > 0 ? (
-            <span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-              {product.reasons.slice(0, 3).map((r) => (
-                <Tag key={r}>{r}</Tag>
-              ))}
+          {reason ? (
+            <span style={{ display: "flex" }}>
+              <Tag>{reason}</Tag>
             </span>
           ) : null}
         </div>
@@ -88,11 +104,11 @@ export function ProductCard({
       {onToggleSave ? (
         <button
           type="button"
-          className="k-icon-btn"
+          className="k-icon-btn k-save-btn"
           style={{
             position: "absolute",
-            right: 6,
-            top: 6,
+            right: 8,
+            top: 8,
             width: 36,
             height: 36,
             color: saved ? "var(--pink)" : "var(--ink)",

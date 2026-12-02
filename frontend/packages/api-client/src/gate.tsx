@@ -18,8 +18,13 @@ export function AuthGate({
   missingRole,
   shell = true,
   allowPending = false,
+  heading,
+  points,
 }: {
   role?: string | string[];
+  /** Left-panel copy on wide screens, written for this app's audience. */
+  heading?: string;
+  points?: string[];
   allowPending?: boolean;
   title: string;
   subtitle: string;
@@ -47,7 +52,13 @@ export function AuthGate({
         }}
       />
     );
-    return shell ? <AuthLayout homeHref={HOME_URL}>{form}</AuthLayout> : form;
+    return shell ? (
+      <AuthLayout homeHref={HOME_URL} heading={heading} points={points}>
+        {form}
+      </AuthLayout>
+    ) : (
+      form
+    );
   }
   if (me.isLoading || !me.data) return wrap(<SkeletonList rows={3} />);
   if (roles.length && !roles.some((r) => hasRole(me.data, r, !allowPending))) {

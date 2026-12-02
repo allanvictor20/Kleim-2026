@@ -95,27 +95,48 @@ export function ConfirmDialog({
   );
 }
 
-interface ToastItem {
+export interface ToastOptions {
+  /** One follow-up action, such as "View bag". */
+  action?: { label: string; onClick: () => void };
+}
+interface ToastItem extends ToastOptions {
   id: number;
   text: string;
 }
-const ToastContext = createContext<(text: string) => void>(() => undefined);
+type ShowToast = (text: string, options?: ToastOptions) => void;
+const ToastContext = createContext<ShowToast>(() => undefined);
 
-/** One-line toast, 4 s, role="status", no action buttons. */
+/** One-line toast, role="status": 4 s, or 6 s when it carries an action. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
-  const show = useCallback((text: string) => {
-    const id = Date.now() + Math.random();
-    setItems((xs) => [...xs.slice(-2), { id, text }]);
-    window.setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), 4000);
-  }, []);
+  const dismiss = useCallback((id: number) => setItems((xs) => xs.filter((x) => x.id !== id)), []);
+  const show = useCallback<ShowToast>(
+    (text, options) => {
+      const id = Date.now() + Math.random();
+      setItems((xs) => [...xs.slice(-2), { id, text, action: options?.action }]);
+      window.setTimeout(() => dismiss(id), options?.action ? 6000 : 4000);
+    },
+    [dismiss],
+  );
   return (
     <ToastContext.Provider value={show}>
       {children}
       <div className="k-toasts" role="status" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className="k-toast">
-            {t.text}
+          <div key={t.id} className={`k-toast ${t.action ? "k-has-action" : ""}`}>
+            <span>{t.text}</span>
+            {t.action ? (
+              <button
+                type="button"
+                className="k-toast-action"
+                onClick={() => {
+                  dismiss(t.id);
+                  t.action?.onClick();
+                }}
+              >
+                {t.action.label}
+              </button>
+            ) : null}
           </div>
         ))}
       </div>

@@ -5,7 +5,7 @@ import {
   RoleApplication,
   SessionBoundary,
 } from "@kleim/api-client";
-import { DesktopShell, EmptyState, SkeletonList, type NavItem } from "@kleim/ui";
+import { AppSplash, DesktopShell, EmptyState, SkeletonList, type NavItem } from "@kleim/ui";
 import type { ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useStoreStream } from "./lib/live";
@@ -67,12 +67,18 @@ function Soon({ title }: { title: string }) {
 
 export function App() {
   return (
-    <SessionBoundary fallback={<SkeletonList rows={4} />}>
+    <SessionBoundary fallback={<AppSplash />}>
       <AuthGate
         role="seller"
         allowPending
         title="Sell on Kleim"
         subtitle="Sign in with your email and password to manage your boutique."
+        heading="Reach shoppers across Kampala, today."
+        points={[
+          "New orders reach you by SMS and in the app",
+          "A rider collects from your shop, so you never leave the rail",
+          "Payouts every week, with every shilling in your ledger",
+        ]}
         missingRole={(me) => (
           <RoleApplication
             me={me}

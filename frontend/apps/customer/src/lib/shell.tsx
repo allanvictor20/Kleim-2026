@@ -1,9 +1,11 @@
 import { useAuthStore } from "@kleim/api-client";
-import { BottomNav, MobileShell, SkeletonList, ThemeToggle, TopNav, type NavItem } from "@kleim/ui";
+import { OCCASIONS } from "@kleim/types";
+import { BottomNav, MobileShell, SideNav, SkeletonList, ThemeToggle, type NavItem } from "@kleim/ui";
 import type { ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { HomeHeaderActions } from "../features/home/extras";
 
+/** Phones: four items in the bottom navigation (Style Guide §5). */
 const NAV: NavItem[] = [
   { to: "/", label: "Home", icon: "home", exact: true },
   { to: "/search", label: "Explore", icon: "search" },
@@ -11,31 +13,72 @@ const NAV: NavItem[] = [
   { to: "/profile", label: "Profile", icon: "user" },
 ];
 
-/** Theme switch, then bag and notifications when signed in or sign-in and sign-up otherwise. */
-function TopActions() {
-  const status = useAuthStore((s) => s.status);
+/** Wide screens: the sidebar has room for Saved as well. */
+const SIDE_NAV: NavItem[] = [
+  { to: "/", label: "Home", icon: "home", exact: true },
+  { to: "/search", label: "Explore", icon: "search" },
+  { to: "/saved", label: "Saved", icon: "heart" },
+  { to: "/orders", label: "Orders", icon: "bag" },
+  { to: "/profile", label: "Profile", icon: "user" },
+];
+
+/** Occasions listed in the sidebar, like a shop's departments. */
+function OccasionLinks() {
+  const { pathname, search } = useLocation();
+  const current = pathname === "/search" ? new URLSearchParams(search).get("occasion") : null;
   return (
     <>
-      <ThemeToggle />
-      {status === "authenticated" ? (
-        <HomeHeaderActions />
-      ) : (
-        <>
-          <Link className="k-btn k-sm k-outline" to="/login">
-            Sign in
+      <span className="k-sidenav-label">Shop by occasion</span>
+      <nav aria-label="Occasions" className="k-sidenav-list">
+        {OCCASIONS.map((o) => (
+          <Link
+            key={o.key}
+            to={`/search?occasion=${o.key}`}
+            aria-current={current === o.key ? "page" : undefined}
+          >
+            {o.label}
           </Link>
-          <Link className="k-btn k-sm" to="/register">
-            Sign up
-          </Link>
-        </>
-      )}
+        ))}
+      </nav>
     </>
+  );
+}
+
+/** Under the logo: theme, then notifications and bag when signed in, or sign-in and sign-up. */
+function SideActions() {
+  const status = useAuthStore((s) => s.status);
+  return status === "authenticated" ? (
+    <>
+      <ThemeToggle />
+      <HomeHeaderActions />
+    </>
+  ) : (
+    <>
+      <ThemeToggle />
+      <Link className="k-btn k-sm k-outline" to="/login" style={{ flex: 1 }}>
+        Sign in
+      </Link>
+      <Link className="k-btn k-sm" to="/register" style={{ flex: 1 }}>
+        Sign up
+      </Link>
+    </>
+  );
+}
+
+/** Sidebar footer: the Kleim promise. */
+function SideFoot() {
+  return (
+    <Link to="/search" className="k-sidenav-promo">
+      <span className="k-eyebrow-gold">The Kleim promise</span>
+      <b>Try it on at the door</b>
+      <span className="k-small k-muted">Same-day from Kampala boutiques. Pay only for what fits.</span>
+    </Link>
   );
 }
 
 /**
  * Customer layout: phones get one column with the 4-item bottom navigation (Style Guide §5);
- * wide screens get the top navigation and a full-width or reading-width page.
+ * wide screens get the left sidebar and a full-width or reading-width page.
  */
 export function CustomerShell({
   children,
@@ -49,19 +92,14 @@ export function CustomerShell({
   bleed?: boolean;
 }) {
   const { pathname } = useLocation();
-  const status = useAuthStore((s) => s.status);
   return (
     <MobileShell
       narrow={!wide}
       bleed={bleed}
-      top={
-        <TopNav
-          items={NAV}
-          path={pathname}
-          link={Link}
-          actions={<TopActions />}
-          wordmark={status !== "authenticated"}
-        />
+      side={
+        <SideNav items={SIDE_NAV} path={pathname} link={Link} actions={<SideActions />} footer={<SideFoot />}>
+          <OccasionLinks />
+        </SideNav>
       }
       nav={nav ? <BottomNav items={NAV} path={pathname} link={Link} /> : undefined}
     >

@@ -1,5 +1,5 @@
 import { AuthGate, SessionBoundary, hasRole, useMe } from "@kleim/api-client";
-import { ComponentPreview, DesktopShell, EmptyState, SkeletonList, type NavItem } from "@kleim/ui";
+import { AppSplash, ComponentPreview, DesktopShell, EmptyState, type NavItem } from "@kleim/ui";
 import type { ReactNode } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { adminRoutes, adminNav } from "./routes/registry";
@@ -23,16 +23,22 @@ function Shell({ children }: { children: ReactNode }) {
 
 export function App() {
   return (
-    <SessionBoundary fallback={<SkeletonList rows={4} />}>
+    <SessionBoundary fallback={<AppSplash />}>
       <AuthGate
         role={["admin", "support", "finance"]}
         title="Kleim operations"
         subtitle="Staff sign in with their work email and password."
+        heading="Keep Kleim running smoothly."
+        points={[
+          "See what needs a person right now",
+          "Approve stores and riders",
+          "Settle payouts and rider cash",
+        ]}
       >
         <Shell>
           <Routes>
             {adminRoutes()}
-            <Route path="/ui" element={<ComponentPreview />} />
+            {import.meta.env.DEV ? <Route path="/ui" element={<ComponentPreview />} /> : null}
             <Route
               path="*"
               element={<EmptyState title="Page not found" text="Choose a page from the menu." />}

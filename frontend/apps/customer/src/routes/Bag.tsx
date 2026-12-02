@@ -5,7 +5,6 @@ import {
   Card,
   EmptyState,
   ErrorState,
-  IconButton,
   OptionRow,
   PageHeader,
   Section,
@@ -60,7 +59,7 @@ export function BagScreen() {
 
   return (
     <>
-      <PageHeader title="Checkout" back={() => navigate(-1)} />
+      <PageHeader title="Your bag" back={() => navigate(-1)} />
       <div className="k-checkout">
         <div className="k-checkout-main">
           <Card>
@@ -88,26 +87,29 @@ export function BagScreen() {
                   <div className="k-money k-small">{formatUGX(i.unit_price)}</div>
                   {i.price_changed ? <Tag tone="amber">Price changed since you added it</Tag> : null}
                   {i.available < i.quantity ? <Tag tone="pink">Only {i.available} left</Tag> : null}
-                </div>
-                <div className="k-stack" style={{ alignItems: "flex-end", gap: 6 }}>
-                  <Stepper
-                    label={`quantity of ${i.product_name}`}
-                    value={i.quantity}
-                    min={1}
-                    max={Math.max(1, i.available)}
-                    onChange={(v) => setQty.mutate({ id: i.id, quantity: v })}
-                  />
-                  <IconButton
-                    icon="close"
-                    label={`Remove ${i.product_name}`}
-                    onClick={() => remove.mutate(i.id)}
-                  />
+                  <div className="k-row k-between" style={{ marginTop: 8 }}>
+                    <Stepper
+                      label={`quantity of ${i.product_name}`}
+                      value={i.quantity}
+                      min={1}
+                      max={Math.max(1, i.available)}
+                      onChange={(v) => setQty.mutate({ id: i.id, quantity: v })}
+                    />
+                    <Button
+                      variant="text"
+                      small
+                      aria-label={`Remove ${i.product_name}`}
+                      onClick={() => remove.mutate(i.id)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))}
           </Section>
           <Section title="Deliver to">
-            <AddressSelector />
+            <AddressSelector detailed />
             {quoteError?.code === "OUTSIDE_SERVICE_AREA" ? (
               <p className="k-error-text">{quoteError.message}</p>
             ) : null}

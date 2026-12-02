@@ -13,7 +13,7 @@ export function StockScreen() {
   return (
     <>
       <PageHeader title="Stock" subtitle="Changes save automatically. Reserved items are in open orders." />
-      <StockConfirmPanel />
+      <StockConfirmPanel where="stock" />
       {items.length === 0 ? (
         <EmptyState title="No live products" text="Publish a product to manage its stock here." />
       ) : (

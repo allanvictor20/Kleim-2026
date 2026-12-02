@@ -85,9 +85,11 @@ export function LandingScreen() {
             </span>
           </div>
           <div className="k-collage" aria-hidden="true">
-            {collage.map((p, i) => (
-              <img key={p.id} src={p.image_url ?? ""} alt="" className={`k-collage-${i + 1}`} />
-            ))}
+            {featured.isLoading
+              ? [1, 2, 3].map((n) => <div key={n} className={`k-collage-ph k-collage-${n}`} />)
+              : collage.map((p, i) => (
+                  <img key={p.id} src={p.image_url ?? ""} alt="" className={`k-collage-${i + 1}`} />
+                ))}
           </div>
         </div>
       </section>
