@@ -30,6 +30,14 @@ class Settings(BaseSettings):
     fcm_credentials_json: str = ""
     sentry_dsn: str = ""
 
+    # Virtual try-on (ADR-016)
+    tryon_provider: str = "fake"  # fake | gradio
+    tryon_gradio_url: str = ""
+    tryon_steps: int = 30
+    tryon_timeout_seconds: int = 180
+    tryon_hourly_limit: int = 10
+    tryon_photo_dir: str = "private_uploads/tryon"  # not under upload_dir, so never served publicly
+
     mail_smtp_host: str = "mailpit"
     mail_smtp_port: int = 1025
     upload_dir: str = "uploads"
