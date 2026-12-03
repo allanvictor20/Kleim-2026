@@ -1891,6 +1891,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/try-on/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the customer has saved a try-on photo */
+        get: operations["get_photo_status"];
+        /** Save or replace the customer's full-body try-on photo */
+        put: operations["save_photo"];
+        post?: never;
+        /** Delete the customer's try-on photo */
+        delete: operations["delete_photo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/{product_id}/try-on": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether a product can be tried on, and as which garment type */
+        get: operations["get_support"];
+        put?: never;
+        /** Show the customer wearing this product (takes up to a minute) */
+        post: operations["try_on"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2077,6 +2114,14 @@ export interface components {
             token: string;
             /** File */
             file: string;
+        };
+        /** Body_save_photo */
+        Body_save_photo: {
+            /**
+             * Photo
+             * @description JPG, PNG or WebP, up to 10 MB
+             */
+            photo: string;
         };
         /** CartItemInput */
         CartItemInput: {
@@ -3984,6 +4029,53 @@ export interface components {
              * @default false
              */
             is_new_user?: boolean;
+        };
+        /** TryOnInput */
+        TryOnInput: {
+            /**
+             * Photo Type
+             * @description "model" when the product photo shows someone wearing it, "flat-lay" when laid flat
+             * @default model
+             * @enum {string}
+             */
+            photo_type?: "model" | "flat-lay";
+        };
+        /** TryOnPhotoStatus */
+        TryOnPhotoStatus: {
+            /** Has Photo */
+            has_photo: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /** TryOnResult */
+        TryOnResult: {
+            /**
+             * Image
+             * @description Generated picture as a data URL (image/jpeg); not stored by Kleim
+             */
+            image: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "tops" | "bottoms" | "one-pieces";
+            /**
+             * Photo Type
+             * @enum {string}
+             */
+            photo_type: "model" | "flat-lay";
+            /** Generated In Ms */
+            generated_in_ms: number;
+        };
+        /** TryOnSupport */
+        TryOnSupport: {
+            /** Supported */
+            supported: boolean;
+            /**
+             * Category
+             * @description Garment type the model uses; null when the product can't be tried on
+             */
+            category?: ("tops" | "bottoms" | "one-pieces") | null;
         };
         /** UploadSignature */
         UploadSignature: {
@@ -9070,6 +9162,188 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SellerReliability"][];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get_photo_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TryOnPhotoStatus"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    save_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_save_photo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TryOnPhotoStatus"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    delete_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get_support: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TryOnSupport"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error (SDD §15.1 shape) */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    try_on: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TryOnInput"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TryOnResult"];
+                };
+            };
+            /** @description VALIDATION_ERROR or a business rule (see code) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Error (SDD §15.1 shape) */

@@ -17,6 +17,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useProduct, useProductSearch, useToggleFavorite } from "../features/catalog/api";
 import { ProductGrid } from "../features/catalog/ProductGrid";
 import { AddToBag } from "../features/cart/AddToBag";
+import { TryOnButton } from "../features/tryon/TryOn";
 
 /**
  * Gallery, store, serif name and champagne price, colour and size, delivery promise, the three Kleim
@@ -152,6 +153,7 @@ export function ProductScreen() {
             />
             {stockMessage ? <Tag tone={stockMessage.tone}>{stockMessage.text}</Tag> : null}
           </div>
+          <TryOnButton product={p} />
           {reasons.length ? (
             <span className="k-row" style={{ gap: 4, flexWrap: "wrap" }}>
               {reasons.map((r) => (
