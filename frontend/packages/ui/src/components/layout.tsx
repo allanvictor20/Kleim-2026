@@ -178,7 +178,7 @@ export function DesktopShell({
       <div className="k-desk">
         <aside className={`k-side ${open ? "k-open" : ""}`}>
           <div className="k-row k-between">
-            <Brand subtitle={subtitle} as={L} wordmark={false} />
+            <Brand subtitle={subtitle} as={L} wordmark={false} logoSize={38} />
             {open ? (
               <button
                 type="button"
@@ -201,8 +201,8 @@ export function DesktopShell({
                   aria-current={isCurrent(path, it) ? "page" : undefined}
                   onClick={() => setOpen(false)}
                 >
-                  <span className="k-row" style={{ gap: 10 }}>
-                    <Icon name={it.icon} size={18} />
+                  <span className="k-row" style={{ gap: 12 }}>
+                    <Icon name={it.icon} size={20} />
                     {it.label}
                   </span>
                   {it.badge ? (

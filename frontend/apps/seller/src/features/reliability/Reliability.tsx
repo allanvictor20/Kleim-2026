@@ -49,11 +49,13 @@ export function StockConfirmPanel({ where }: { where: "orders" | "stock" }) {
   if (where === "orders") {
     return (
       <Card urgent>
-        <div className="k-stack" style={{ gap: 8 }}>
-          <span className="k-strong">Confirm today’s stock</span>
-          <span className="k-small k-muted">
-            Confirmed items rank higher and can show “Arrives today” to shoppers. {staleText}
-          </span>
+        <div className="k-callout">
+          <div className="k-callout-text">
+            <span className="k-strong">Confirm today’s stock</span>
+            <span className="k-small k-muted">
+              Confirmed items rank higher and can show “Arrives today” to shoppers. {staleText}
+            </span>
+          </div>
           <Link to="/stock" className="k-btn">
             Review stock
           </Link>
@@ -63,11 +65,13 @@ export function StockConfirmPanel({ where }: { where: "orders" | "stock" }) {
   }
   return (
     <Card urgent>
-      <div className="k-stack" style={{ gap: 8 }}>
-        <span className="k-strong">Confirm today’s stock</span>
-        <span className="k-small k-muted">
-          Check each count below against your rails and fix anything that’s wrong, then confirm. {staleText}
-        </span>
+      <div className="k-callout">
+        <div className="k-callout-text">
+          <span className="k-strong">Confirm today’s stock</span>
+          <span className="k-small k-muted">
+            Check each count below against your rails and fix anything that’s wrong, then confirm. {staleText}
+          </span>
+        </div>
         <Button loading={confirm.isPending} onClick={() => confirm.mutate()}>
           I’ve checked: stock is correct
         </Button>

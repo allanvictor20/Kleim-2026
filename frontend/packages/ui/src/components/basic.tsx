@@ -202,16 +202,19 @@ export function Brand({
   href = "/",
   as: LinkComp,
   wordmark = true,
+  logoSize = 32,
 }: {
   subtitle?: string;
   href?: string;
   as?: LinkLike;
   /** Show the word “Kleim” beside the logo. Signed-in headers show the logo alone. */
   wordmark?: boolean;
+  /** Logo width in pixels; the desktop sidebar uses a larger mark. */
+  logoSize?: number;
 }) {
   const inner = (
     <>
-      <Logo />
+      <Logo size={logoSize} />
       {wordmark || subtitle ? (
         <span>
           {wordmark ? "Kleim" : null}

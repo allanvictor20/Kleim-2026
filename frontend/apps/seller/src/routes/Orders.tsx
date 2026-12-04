@@ -146,7 +146,7 @@ function PendingCard({ order }: { order: Order }) {
         {order.payment_method === "cod" ? "Cash on delivery" : "Mobile money after you accept"}
         {order.address?.area ? ` · ${order.address.area}` : ""}
       </span>
-      <div className="k-row" style={{ marginTop: 10 }}>
+      <div className="k-actions">
         <Button
           variant="success"
           full
@@ -190,20 +190,22 @@ function ActiveCard({ order }: { order: Order }) {
       ) : null}
       <OrderCardExtras order={order} />
       {order.status === "PREPARING" ? (
-        <Button
-          full
-          loading={actions.ready.isPending}
-          onClick={async () => {
-            try {
-              await actions.ready.mutateAsync(order.id);
-              toast("Ready. We’re finding a rider.");
-            } catch (e) {
-              toast(e instanceof ApiError ? e.message : "Couldn’t update the order.");
-            }
-          }}
-        >
-          Mark ready for pickup
-        </Button>
+        <div className="k-actions">
+          <Button
+            full
+            loading={actions.ready.isPending}
+            onClick={async () => {
+              try {
+                await actions.ready.mutateAsync(order.id);
+                toast("Ready. We’re finding a rider.");
+              } catch (e) {
+                toast(e instanceof ApiError ? e.message : "Couldn’t update the order.");
+              }
+            }}
+          >
+            Mark ready for pickup
+          </Button>
+        </div>
       ) : null}
     </Card>
   );

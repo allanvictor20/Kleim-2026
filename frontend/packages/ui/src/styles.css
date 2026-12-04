@@ -180,6 +180,49 @@ p {
 .k-btn.k-full {
   width: 100%;
 }
+/* Card actions: equal full-width buttons on phones; label-width, bottom right on desktop. */
+.k-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+.k-actions > .k-btn {
+  flex: 1 1 0;
+}
+/* Reminder banners: stacked on phones; text left and button right on desktop. */
+.k-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.k-callout-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+@media (min-width: 761px) {
+  .k-content .k-btn.k-full {
+    width: auto;
+    min-width: 168px;
+  }
+  .k-actions {
+    justify-content: flex-end;
+  }
+  .k-actions > .k-btn {
+    flex: 0 0 auto;
+    min-width: 168px;
+  }
+  .k-callout {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .k-callout > .k-btn {
+    flex: none;
+  }
+}
 .k-btn.k-dark {
   background: var(--dark);
   color: var(--on-dark);
@@ -962,15 +1005,15 @@ p {
   min-height: 100vh;
 }
 .k-side {
-  width: 240px;
+  width: 264px;
   flex-shrink: 0;
   background: var(--side);
   color: var(--ink);
   border-right: 1px solid var(--line);
-  padding: 22px 14px;
+  padding: 26px 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 26px;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -979,18 +1022,26 @@ p {
 .k-side nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 .k-side a {
   color: var(--muted);
   text-decoration: none;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
   font-weight: 500;
-  font-size: 14px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+/* Long, grouped menus (admin) keep tighter rows so every group fits on a laptop screen. */
+.k-side nav:has(.k-side-group) {
+  gap: 2px;
+}
+.k-side nav:has(.k-side-group) a {
+  padding: 9px 14px;
+  font-size: 14px;
 }
 .k-side a[aria-current="page"] {
   background: var(--side-3);
@@ -1005,30 +1056,39 @@ p {
   color: var(--ink);
   font-size: 20px;
   font-weight: 700;
-  padding: 0 8px;
+  padding: 0 10px;
   justify-content: flex-start;
+  gap: 12px;
+}
+.k-side a.k-brand .k-caption {
+  font-size: 14px;
 }
 .k-side .k-side-foot {
   margin-top: auto;
   background: var(--side-2);
   border-radius: var(--radius-sm);
-  padding: 12px;
-  font-size: 13px;
+  padding: 14px;
+  font-size: 14px;
 }
 .k-content {
   flex: 1;
   min-width: 0;
-  padding: 28px 32px 48px;
+  padding: 28px 40px 56px;
   display: flex;
   flex-direction: column;
   gap: 22px;
+}
+.k-content > * {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
 }
 .k-topbar {
   display: none;
 }
 @media (max-width: 1180px) {
   .k-side {
-    width: 200px;
+    width: 224px;
   }
   .k-content {
     padding: 20px 18px 40px;
