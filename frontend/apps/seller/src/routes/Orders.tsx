@@ -14,6 +14,7 @@ import {
   SkeletonList,
   Stat,
   Tag,
+  useSecondsLeft,
   useToast,
 } from "@kleim/ui";
 import { useState } from "react";
@@ -122,6 +123,10 @@ function Items({ order }: { order: Order }) {
 function PendingCard({ order }: { order: Order }) {
   const actions = useOrderAction();
   const toast = useToast();
+  // The server refuses to accept after the deadline and expires the order within ~30 s (UC-05),
+  // so once time is up the buttons could only fail: explain what happened instead.
+  const secondsLeft = useSecondsLeft(order.seller_deadline_at);
+  const expired = !!order.seller_deadline_at && secondsLeft === 0;
   const run = async (fn: () => Promise<unknown>, ok: string) => {
     try {
       await fn();
@@ -131,12 +136,14 @@ function PendingCard({ order }: { order: Order }) {
     }
   };
   return (
-    <Card urgent>
+    <Card urgent={!expired}>
       <div className="k-row k-between">
         <span className="k-strong">
           #{order.code} · <Money amount={order.subtotal} />
         </span>
-        {order.seller_deadline_at ? (
+        {expired ? (
+          <Tag>Expired</Tag>
+        ) : order.seller_deadline_at ? (
           <Countdown deadline={order.seller_deadline_at} prefix="Respond in" />
         ) : null}
       </div>
@@ -146,29 +153,36 @@ function PendingCard({ order }: { order: Order }) {
         {order.payment_method === "cod" ? "Cash on delivery" : "Mobile money after you accept"}
         {order.address?.area ? ` · ${order.address.area}` : ""}
       </span>
-      <div className="k-actions">
-        <Button
-          variant="success"
-          full
-          loading={actions.accept.isPending}
-          onClick={() => void run(() => actions.accept.mutateAsync(order.id), "Accepted. Start packing.")}
-        >
-          Accept
-        </Button>
-        <Button
-          variant="outline"
-          full
-          loading={actions.reject.isPending}
-          onClick={() =>
-            void run(
-              () => actions.reject.mutateAsync({ id: order.id, reason: "out_of_stock" }),
-              "Marked out of stock",
-            )
-          }
-        >
-          Out of stock
-        </Button>
-      </div>
+      {expired ? (
+        <p className="k-small k-muted" role="status" style={{ marginTop: 10 }}>
+          Time ran out, so this order was cancelled. The customer has been told and wasn’t charged, and the
+          items are back in your stock.
+        </p>
+      ) : (
+        <div className="k-actions">
+          <Button
+            variant="success"
+            full
+            loading={actions.accept.isPending}
+            onClick={() => void run(() => actions.accept.mutateAsync(order.id), "Accepted. Start packing.")}
+          >
+            Accept
+          </Button>
+          <Button
+            variant="outline"
+            full
+            loading={actions.reject.isPending}
+            onClick={() =>
+              void run(
+                () => actions.reject.mutateAsync({ id: order.id, reason: "out_of_stock" }),
+                "Marked out of stock",
+              )
+            }
+          >
+            Out of stock
+          </Button>
+        </div>
+      )}
     </Card>
   );
 }
