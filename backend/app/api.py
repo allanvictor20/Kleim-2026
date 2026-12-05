@@ -20,6 +20,7 @@ from app.search.router import router as search_router
 from app.stores.router import router as stores_router
 from app.support.router import router as support_router
 from app.tracking.router import router as tracking_router
+from app.tryon.router import router as tryon_router
 
 api_router = APIRouter()
 for router in (
@@ -41,5 +42,6 @@ for router in (
     support_router,
     admin_router,
     recommendations_router,
+    tryon_router,
 ):
     api_router.include_router(router)

@@ -3927,6 +3927,126 @@ paths:
           content: *id001
       security:
       - HTTPBearer: []
+  /me/try-on/photo:
+    get:
+      tags:
+      - Try-on
+      summary: Whether the customer has saved a try-on photo
+      operationId: get_photo_status
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TryOnPhotoStatus'
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    put:
+      tags:
+      - Try-on
+      summary: Save or replace the customer's full-body try-on photo
+      operationId: save_photo
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_save_photo'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TryOnPhotoStatus'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+    delete:
+      tags:
+      - Try-on
+      summary: Delete the customer's try-on photo
+      operationId: delete_photo
+      responses:
+        '204':
+          description: Successful Response
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+      security:
+      - HTTPBearer: []
+  /products/{product_id}/try-on:
+    get:
+      tags:
+      - Try-on
+      summary: Whether a product can be tried on, and as which garment type
+      operationId: get_support
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Product Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TryOnSupport'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
+    post:
+      tags:
+      - Try-on
+      summary: Show the customer wearing this product (takes up to a minute)
+      operationId: try_on
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Product Id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/TryOnInput'
+              - type: 'null'
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TryOnResult'
+        '422':
+          description: VALIDATION_ERROR or a business rule (see code)
+          content: *id001
+        4XX:
+          description: Error (SDD §15.1 shape)
+          content: *id001
 components:
   schemas:
     AccountTotal:
@@ -4288,6 +4408,17 @@ components:
       - token
       - file
       title: Body_local_upload
+    Body_save_photo:
+      properties:
+        photo:
+          type: string
+          contentMediaType: application/octet-stream
+          title: Photo
+          description: JPG, PNG or WebP, up to 10 MB
+      type: object
+      required:
+      - photo
+      title: Body_save_photo
     CartItemInput:
       properties:
         variant_id:
@@ -7895,6 +8026,82 @@ components:
       - refresh_token
       - expires_in
       title: TokenPairOut
+    TryOnInput:
+      properties:
+        photo_type:
+          type: string
+          enum:
+          - model
+          - flat-lay
+          title: Photo Type
+          description: '"model" when the product photo shows someone wearing it, "flat-lay" when laid flat'
+          default: model
+      additionalProperties: false
+      type: object
+      title: TryOnInput
+    TryOnPhotoStatus:
+      properties:
+        has_photo:
+          type: boolean
+          title: Has Photo
+        updated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Updated At
+      type: object
+      required:
+      - has_photo
+      title: TryOnPhotoStatus
+    TryOnResult:
+      properties:
+        image:
+          type: string
+          title: Image
+          description: Generated picture as a data URL (image/jpeg); not stored by Kleim
+        category:
+          type: string
+          enum:
+          - tops
+          - bottoms
+          - one-pieces
+          title: Category
+        photo_type:
+          type: string
+          enum:
+          - model
+          - flat-lay
+          title: Photo Type
+        generated_in_ms:
+          type: integer
+          title: Generated In Ms
+      type: object
+      required:
+      - image
+      - category
+      - photo_type
+      - generated_in_ms
+      title: TryOnResult
+    TryOnSupport:
+      properties:
+        supported:
+          type: boolean
+          title: Supported
+        category:
+          anyOf:
+          - type: string
+            enum:
+            - tops
+            - bottoms
+            - one-pieces
+          - type: 'null'
+          title: Category
+          description: Garment type the model uses; null when the product can't be tried on
+      type: object
+      required:
+      - supported
+      title: TryOnSupport
     UploadSignature:
       properties:
         upload_url:

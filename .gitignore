@@ -26,6 +26,8 @@ Thumbs.db
 !.vscode/extensions.json
 # Local data
 /data/
+# Customers' try-on photos are personal data: never commit them (ADR-016)
+backend/private_uploads/
 *.sqlite3
 # Word lock files
 ~$*.docx

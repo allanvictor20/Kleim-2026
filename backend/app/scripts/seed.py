@@ -554,7 +554,27 @@ async def seed_riders(session: AsyncSession, users: dict[str, User]) -> None:
     await session.flush()
 
 
-EXTRA_SEEDERS: list[Any] = [seed_zones, seed_riders]
+# Stand-in try-on photos (ADR-016) so the feature works straight after seeding. Both are full-body
+# seed photos already in the repo; real customers upload their own.
+TRYON_PHOTOS = {
+    "+256700000001": "1612336307429-8a898d10e223.jpg",  # Amara: woman, plain background
+    "+256700000004": "1617137968427-85924c800a22.jpg",  # Brian: man, fitted suit
+}
+
+
+async def seed_tryon_photos(session: AsyncSession, users: dict[str, User]) -> None:
+    from app.tryon import repository as tryon_photos
+    from app.tryon.service import clean_photo
+
+    for phone, filename in TRYON_PHOTOS.items():
+        user = users.get(phone)
+        source = Path(settings.upload_dir) / "seed" / filename
+        if user is None or not source.exists() or tryon_photos.load_photo(user.id) is not None:
+            continue
+        tryon_photos.save_photo(user.id, clean_photo(source.read_bytes(), "image/jpeg"))
+
+
+EXTRA_SEEDERS: list[Any] = [seed_zones, seed_riders, seed_tryon_photos]
 
 
 async def main(perf: int) -> None:
