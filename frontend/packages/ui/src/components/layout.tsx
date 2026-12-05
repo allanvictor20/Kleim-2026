@@ -173,12 +173,15 @@ export function DesktopShell({
       <div className="k-topbar">
         <IconButton icon="menu" label="Open menu" onClick={() => setOpen(true)} />
         <Brand subtitle={subtitle} as={L} wordmark={false} />
-        <div>{topRight}</div>
+        <div className="k-row" style={{ gap: 6 }}>
+          <ThemeToggle />
+          {topRight}
+        </div>
       </div>
       <div className="k-desk">
         <aside className={`k-side ${open ? "k-open" : ""}`}>
           <div className="k-row k-between">
-            <Brand subtitle={subtitle} as={L} wordmark={false} />
+            <Brand subtitle={subtitle} as={L} wordmark={false} logoSize={38} />
             {open ? (
               <button
                 type="button"
@@ -201,8 +204,8 @@ export function DesktopShell({
                   aria-current={isCurrent(path, it) ? "page" : undefined}
                   onClick={() => setOpen(false)}
                 >
-                  <span className="k-row" style={{ gap: 10 }}>
-                    <Icon name={it.icon} size={18} />
+                  <span className="k-row" style={{ gap: 12 }}>
+                    <Icon name={it.icon} size={20} />
                     {it.label}
                   </span>
                   {it.badge ? (
@@ -217,7 +220,8 @@ export function DesktopShell({
           {footer ? <div className="k-side-foot">{footer}</div> : null}
         </aside>
         <main className="k-content">
-          <div className="k-row k-between" style={{ justifyContent: "flex-end" }}>
+          {/* On phones these live in the top bar instead, so they appear only once. */}
+          <div className="k-row k-between k-desk-tools" style={{ justifyContent: "flex-end" }}>
             <ThemeToggle />
             {topRight}
           </div>
