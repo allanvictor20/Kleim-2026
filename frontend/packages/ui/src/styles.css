@@ -1101,6 +1101,9 @@ p {
   .k-side {
     display: none;
   }
+  .k-desk-tools {
+    display: none;
+  }
   .k-side.k-open {
     display: flex;
     position: fixed;
